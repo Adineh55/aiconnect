@@ -167,7 +167,7 @@ test('an answer\'s bare address and bold link become links, above the site\'s li
   await expect(page.locator('.aic-answer strong a')).toHaveAttribute('href', '/books/gilead');
 
   const credit = page.locator('.aic-module-foot').getByRole('link', { name: 'AI features powered by TensorPass' });
-  await expect(credit).toHaveAttribute('href', /utm_source=demo/);
+  await expect(credit).toHaveAttribute('href', /utm_source=localhost&utm_medium=referral&utm_campaign=ai_credit/);
   const composer = await page.locator('.aic-composer').boundingBox();
   const foot = await page.locator('.aic-module-foot').boundingBox();
   expect(foot!.y).toBeGreaterThanOrEqual(composer!.y + composer!.height);

@@ -1,12 +1,13 @@
 // The props every interface module shares: what the visitor's AI is told, the site's tools, the copy
 // the site sets for its own voice, the guards it tunes, the files and voice it takes, how the site draws
-// its tool results, the site's own line under the question box, and the handle its own controls ask
-// through. The modules that float over the page add how they open.
+// its tool results, the site's own line and the TensorPass credit under the question box, and the handle
+// its own controls ask through. The modules that float over the page add how they open.
 
 import type { ReactNode, Ref } from 'react';
 import type { GuardPolicy, ToolSource } from '@tensorpass/aiconnect';
 import type { AttachmentPolicy, PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import type { ChatTurn } from '../useAiChat.ts';
+import type { ModuleCredit } from './parts/moduleCredit.ts';
 
 // What the conversation holds when a turn's results are drawn.
 export interface ToolResultsContext {
@@ -52,6 +53,10 @@ export interface AiModuleProps {
   // The site's own line under the question box, such as a credit or a privacy note. Nothing is drawn
   // without it.
   footer?: ReactNode;
+  // The TensorPass mark and the line "AI features powered by TensorPass" in the page's language, under the
+  // question box beside `footer`, linked to TensorPass with the site's host as the source. `{ href }` sends
+  // the link to the site's own address. Inside the TensorPass app, where the visitor already is, it stays out.
+  credit?: ModuleCredit;
   // A name for the module's actions in the site's click analytics: the install and connect buttons, the
   // send button and the suggestions carry `data-analytics` with it, such as `chat-install` or `chat-send`.
   analytics?: string;

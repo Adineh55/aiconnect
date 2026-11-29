@@ -183,6 +183,30 @@
   color: inherit;
 }
 
+/* The TensorPass credit, after the site's own line when it gives one. Its mark stands as tall as the
+   line's capitals and sits on the middle of the words. */
+.aic-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  vertical-align: middle;
+  text-decoration: none;
+}
+
+.aic-module-foot > * + .aic-credit {
+  margin-inline-start: 10px;
+}
+
+.aic-credit:hover {
+  text-decoration: underline;
+}
+
+.aic-credit-mark {
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+}
+
 .aic-search .aic-module-foot {
   padding: 0;
   text-align: start;

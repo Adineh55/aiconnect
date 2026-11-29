@@ -11,8 +11,8 @@
 import type { ConnectionState } from './connectionState.ts';
 import type { Dictation } from './dictation.ts';
 import type { ChatRequest, ChatResponse, ProviderSession, WalletLink } from './types.ts';
-import { findWallet, WalletRequestError } from './walletProvider.ts';
-import type { ChatEvent, WalletChatParams, WalletProvider, WalletRefusal } from './walletProvider.ts';
+import { findWallet, presentWallet, walletHostOf, WalletRequestError } from './walletProvider.ts';
+import type { ChatEvent, WalletChatParams, WalletHost, WalletProvider, WalletRefusal } from './walletProvider.ts';
 import { visitorBrowser, walletInstallUrl } from './visitorBrowser.ts';
 import type { VisitorBrowser } from './visitorBrowser.ts';
 import { WebAccountSource } from './webAccounts/webAccountSource.ts';
@@ -114,6 +114,8 @@ export class AiConnect {
   private readonly listeners = new Set<Listener>();
   private current: ConnectionState = { status: 'checking' };
   private wallet: Promise<WalletProvider | null> | null = null;
+  // The wallet once found, kept before the state it brings is set, so `walletHost` changes with that state.
+  private foundWallet: WalletProvider | null = null;
   private readonly web: WebAccountSource;
   // Set once the page knows the wallet is missing: the web accounts then make the state.
   private walletMissing = false;
@@ -157,6 +159,13 @@ export class AiConnect {
 
   get state(): ConnectionState {
     return this.current;
+  }
+
+  // Where the visitor's wallet runs: 'app' in the browser of the TensorPass app, 'extension' in a browser
+  // extension, null while no wallet is known. A wallet the page holds on load is known at once; one that
+  // announces itself later is known when the state leaves `checking`, so a listener of the state reads it.
+  get walletHost(): WalletHost | null {
+    return walletHostOf(this.foundWallet ?? presentWallet());
   }
 
   subscribe(listener: Listener): () => void {
@@ -222,6 +231,7 @@ export class AiConnect {
 
   private findWallet(): Promise<WalletProvider | null> {
     this.wallet ??= findWallet().then((wallet) => {
+      this.foundWallet = wallet;
       wallet?.onLink((link) => this.apply(wallet, link));
       return wallet;
     });

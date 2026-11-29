@@ -22,4 +22,5 @@ export type { AiChatPopupProps } from './modules/AiChatPopup.tsx';
 export { AiSearch } from './modules/AiSearch.tsx';
 export type { AiSearchProps } from './modules/AiSearch.tsx';
 export type { AiModuleHandle, AiModuleProps, AiOverlayProps, ToolResultsContext } from './modules/types.ts';
+export type { ModuleCredit } from './modules/parts/moduleCredit.ts';
 export { BrandMark } from './BrandMark.tsx';

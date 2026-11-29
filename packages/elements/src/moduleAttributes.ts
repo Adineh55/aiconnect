@@ -1,17 +1,18 @@
 // Reads the attributes every element shares into the props of a module: the instructions, the MCP
-// server, the copy, the language, the guards and the attachments. Lists, maps, the guards and the
-// attachments are written as JSON in their attribute; one that does not parse is reported in the console
-// and left out. `attachments` alone, with no value, takes every kind with the default caps. The module's
+// server, the copy, the language, the guards, the attachments and the TensorPass credit. Lists, maps, the
+// guards, the attachments and the credit's link are written as JSON in their attribute; one that does not
+// parse is reported in the console and left out. `attachments` alone, with no value, takes every kind with
+// the default caps, and `credit` alone draws the credit with its link to TensorPass. The module's
 // heading is `heading`, since `title` would show as the browser's tooltip over the whole element.
 
 import type { GuardPolicy } from '@tensorpass/aiconnect';
 import type { AttachmentPolicy } from '@tensorpass/aiconnect/attachments';
 import { builtInModuleMessages } from '@tensorpass/aiconnect-react';
-import type { AiModuleProps, Locale } from '@tensorpass/aiconnect-react';
+import type { AiModuleProps, Locale, ModuleCredit } from '@tensorpass/aiconnect-react';
 
 export const SHARED_ATTRIBUTES = [
   'system', 'mcp', 'heading', 'intro', 'placeholder', 'suggestions', 'tool-labels', 'locale', 'guards',
-  'attachments',
+  'attachments', 'credit',
 ];
 
 function jsonAttribute<T>(element: HTMLElement, name: string, valid: (value: unknown) => value is T): T | undefined {
@@ -92,6 +93,16 @@ function attachmentsOf(element: HTMLElement): AttachmentPolicy | undefined {
     : jsonAttribute(element, 'attachments', isAttachmentPolicy);
 }
 
+// The credit in JSON: `{ "href": "..." }`, the site's own address for its link.
+const isCreditLink = (value: unknown): value is { href: string } => (
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+  && Object.entries(value).every(([name, field]) => name === 'href' && typeof field === 'string')
+);
+
+function creditOf(element: HTMLElement): ModuleCredit | undefined {
+  return element.getAttribute('credit')?.trim() === '' ? true : jsonAttribute(element, 'credit', isCreditLink);
+}
+
 export function localeOf(element: HTMLElement): Locale {
   const locale = element.getAttribute('locale');
   if (locale === null) {
@@ -116,5 +127,6 @@ export function moduleProps(element: HTMLElement): Omit<AiModuleProps, 'tools'> 
     toolLabels: jsonAttribute(element, 'tool-labels', isStringMap),
     guards: jsonAttribute(element, 'guards', isGuardPolicy),
     attachments: attachmentsOf(element),
+    credit: creditOf(element),
   };
 }

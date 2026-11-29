@@ -2,8 +2,9 @@
 <!--
   The bookshop as a plain HTML page, the way a WordPress page or any site without React adds AI
   Connect: one script tag defines <aiconnect-chat> and <aiconnect-search>, and each element reads
-  the shop's tools from its MCP server at /api/mcp. Every form is on this page. `?lang=fr` or
-  `?lang=he` sets the language of every element, and `?theme=dark` the dark theme.
+  the shop's tools from its MCP server at /api/mcp, and `credit` draws the TensorPass credit at its
+  foot. Every form is on this page. `?lang=fr` or `?lang=he` sets the language of every element, and
+  `?theme=dark` the dark theme.
 -->
 <html lang="en">
   <head>
@@ -80,7 +81,7 @@
   <body>
     <header>
       <b>Bookshop</b>
-      <aiconnect-chat variant="panel" mcp="/api/mcp" launcher-label="Ask the shop"
+      <aiconnect-chat variant="panel" mcp="/api/mcp" launcher-label="Ask the shop" credit
         system="You recommend books from this site's catalog. Always search the catalog before recommending. Answer in the visitor's language."
         suggestions='["A calm book for tonight", "Something funny and hopeful"]'
         tool-labels='{"search_books": "Searching the catalog"}'></aiconnect-chat>
@@ -92,11 +93,11 @@
     <main>
       <h1>Books for every mood</h1>
       <p>This page has no build step. One script tag adds every AI Connect module, and each one answers on the visitor's own AI.</p>
-      <aiconnect-search mcp="/api/mcp"
+      <aiconnect-search mcp="/api/mcp" credit
         system="You answer questions about this bookshop's catalog. Always search the catalog first. Answer in the visitor's language, in two sentences."
         suggestions='["A calm book for tonight", "Something funny"]'></aiconnect-search>
       <h2>Ask in the page</h2>
-      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Bookshop assistant" attachments
+      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Bookshop assistant" attachments credit
         system="You recommend books from this site's catalog. Always search the catalog before recommending. Answer in the visitor's language."
         tool-labels='{"search_books": "Searching the catalog"}'></aiconnect-chat>
     </main>

@@ -2,8 +2,8 @@
 // React root, drawn again whenever an observed attribute or the `tools` property changes. The shadow
 // root keeps the page's own element styles out of the module, while the page's --aic-* tokens reach
 // in by inheritance. A child the page gives `slot="footer"` is drawn at the module's foot, under the
-// question box, with the page's own styles. Every element of the page shares one connection to the
-// visitor's AI.
+// question box, with the page's own styles, before the TensorPass credit the `credit` attribute draws.
+// Every element of the page shares one connection to the visitor's AI.
 
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';

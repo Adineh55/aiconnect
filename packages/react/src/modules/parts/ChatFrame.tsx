@@ -1,6 +1,7 @@
 // The frame every chat module shares: a header with the module's title, the account that answers
-// and its buttons, then the conversation, then the question box, then the site's own line when it gives
-// one. When the site takes attachments, files dropped anywhere on the frame join the question.
+// and its buttons, then the conversation, then the question box, then the site's own line and the
+// TensorPass credit when the site gives them. When the site takes attachments, files dropped anywhere on
+// the frame join the question.
 
 import type { ReactNode, RefObject } from 'react';
 import { attachmentsOn } from '@tensorpass/aiconnect/attachments';
@@ -61,7 +62,7 @@ export function ChatFrame({ module, chat, fieldRef, ...header }: ChatFrameProps)
         <Composer busy={chat.busy} placeholder={module.placeholder ?? moduleMessages.placeholder} onSend={chat.ask}
           onStop={chat.stop} fieldRef={fieldRef} attachments={attachments.policy ? attachments : undefined}
           reads={chat.reads} dictation={chat.dictation} voice={Boolean(policy) && policy?.voice !== false} />
-        <ModuleFoot>{module.footer}</ModuleFoot>
+        <ModuleFoot credit={module.credit}>{module.footer}</ModuleFoot>
       </DropZone>
     </ModuleAnalytics.Provider>
   );

@@ -26,7 +26,7 @@ export { finalAnswer, runConversation } from './toolLoop.ts';
 export type { ConversationHooks, ConversationOptions } from './toolLoop.ts';
 export type * from './types.ts';
 export { WalletRequestError } from './walletProvider.ts';
-export type { ChatEvent, WalletChatParams, WalletProvider, WalletRefusal } from './walletProvider.ts';
+export type { ChatEvent, WalletChatParams, WalletHost, WalletProvider, WalletRefusal } from './walletProvider.ts';
 export type { WalletFetch } from './wireProtocols/walletFetch.ts';
 export { finishSignIn } from './webAccounts/finishSignIn.ts';
 export type { SignInReturn } from './webAccounts/finishSignIn.ts';

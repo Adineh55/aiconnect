@@ -65,6 +65,8 @@ export interface ModuleMessages extends LauncherMessages {
   // The button of an answer's code block, and what it says once the code is copied.
   copyCode: string;
   codeCopied: string;
+  // The TensorPass credit at a module's foot, drawn when the site sets `credit`.
+  credit: string;
 }
 
 const enModules: ModuleMessages = {
@@ -118,6 +120,7 @@ const enModules: ModuleMessages = {
   nextImage: 'Next image',
   copyCode: 'Copy code',
   codeCopied: 'Copied',
+  credit: 'AI features powered by TensorPass',
 };
 
 const frModules: ModuleMessages = {
@@ -171,6 +174,7 @@ const frModules: ModuleMessages = {
   nextImage: 'Image suivante',
   copyCode: 'Copier le code',
   codeCopied: 'Copié',
+  credit: 'Fonctions IA fournies par TensorPass',
 };
 
 const heModules: ModuleMessages = {
@@ -224,6 +228,7 @@ const heModules: ModuleMessages = {
   nextImage: 'התמונה הבאה',
   copyCode: 'העתקת הקוד',
   codeCopied: 'הועתק',
+  credit: 'תכונות AI מופעלות על ידי TensorPass',
 };
 
 const arModules: ModuleMessages = {
@@ -277,6 +282,7 @@ const arModules: ModuleMessages = {
   nextImage: 'الصورة التالية',
   copyCode: 'نسخ الشيفرة',
   codeCopied: 'تم النسخ',
+  credit: 'ميزات الذكاء الاصطناعي من TensorPass',
 };
 
 const zhModules: ModuleMessages = {
@@ -329,6 +335,7 @@ const zhModules: ModuleMessages = {
   nextImage: '下一张图片',
   copyCode: '复制代码',
   codeCopied: '已复制',
+  credit: 'AI 功能由 TensorPass 提供',
 };
 
 export const builtInModuleMessages: Record<Locale, ModuleMessages> = {

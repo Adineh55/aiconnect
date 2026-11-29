@@ -1,6 +1,6 @@
-// The AI Wallet as a page sees it: `window.aiwallet`, which the extension announces to every page.
-// The extension's page script runs before the site's code, so the wallet is there on load; the
-// announce event covers a script that runs later.
+// The AI Wallet as a page sees it: `window.aiwallet`, which the extension, or the browser of the
+// TensorPass app, announces to every page. The wallet's page script runs before the site's code, so the
+// wallet is there on load; the announce event covers a script that runs later.
 
 import type { DictationStart } from './dictation.ts';
 import type { ChatMessage, ChatStart, GenerationOptions, ToolDefinition, WalletLink } from './types.ts';
@@ -41,8 +41,13 @@ export class WalletRequestError extends Error {
   }
 }
 
+// Where the wallet runs: a browser extension, or the browser of the TensorPass app on a phone.
+export type WalletHost = 'extension' | 'app';
+
 export interface WalletProvider {
   isAIWallet: true;
+  // Where the wallet runs. A wallet older than this field leaves it out, and runs as an extension.
+  readonly host?: WalletHost;
   // A chat streams its events to `onEvent`. Aborting `signal` rejects the request with the signal's
   // reason, and the wallet stops the chat it runs for it.
   request(
@@ -58,9 +63,23 @@ export interface WalletProvider {
 // How long a page waits for the wallet to announce itself before concluding it is not installed.
 const ANNOUNCE_WAIT_MS = 300;
 
-export function findWallet(): Promise<WalletProvider | null> {
+// The wallet already on the page, before any announce.
+export function presentWallet(): WalletProvider | null {
   const present = (globalThis as { aiwallet?: WalletProvider }).aiwallet;
-  if (present?.isAIWallet) {
+  return present?.isAIWallet ? present : null;
+}
+
+// Where a wallet runs, an extension unless it says otherwise; null without a wallet.
+export function walletHostOf(wallet: WalletProvider | null): WalletHost | null {
+  if (!wallet) {
+    return null;
+  }
+  return wallet.host === 'app' ? 'app' : 'extension';
+}
+
+export function findWallet(): Promise<WalletProvider | null> {
+  const present = presentWallet();
+  if (present) {
     return Promise.resolve(present);
   }
   return new Promise((resolve) => {

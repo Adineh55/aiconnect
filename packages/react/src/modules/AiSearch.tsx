@@ -1,7 +1,7 @@
 // A search bar that answers. The visitor types or dictates a question in the site's search bar, and the
 // answer streams in a card under it, with the tools it ran, the site's own result cards and the account
-// that answers. The site's own line, when it gives one, closes the module. Each search starts a new
-// conversation; Escape or the bar's clear button empties the bar and the answer.
+// that answers. The site's own line and the TensorPass credit, when the site gives them, close the module.
+// Each search starts a new conversation; Escape or the bar's clear button empties the bar and the answer.
 
 import { useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
@@ -148,7 +148,7 @@ export function AiSearch({ ref, ...props }: AiSearchProps) {
         {started ? (
           <SearchResult chat={chat} toolLabels={props.toolLabels} renderToolResults={props.renderToolResults} />
         ) : <Suggestions items={props.suggestions} onPick={bar.search} />}
-        <ModuleFoot>{props.footer}</ModuleFoot>
+        <ModuleFoot credit={props.credit}>{props.footer}</ModuleFoot>
       </div>
     </ModuleAnalytics.Provider>
   );

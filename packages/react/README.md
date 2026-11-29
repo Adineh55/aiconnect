@@ -9,7 +9,11 @@ npm install @tensorpass/aiconnect @tensorpass/aiconnect-react
 ```tsx
 import { AiConnectProvider, AiChatPanel } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
+
+<AiChatPanel mcp="/api/mcp" system="You answer questions about this site." credit />
 ```
+
+`credit` draws the TensorPass mark and the line "AI features powered by TensorPass" under the question box, in the page's language, and leaves it out inside the TensorPass app. `footer` adds your own line beside it.
 
 It needs React 19 or later. Docs: https://tensorpass.app/docs. React quickstart: https://tensorpass.app/docs/quickstart/react. Next.js quickstart: https://tensorpass.app/docs/quickstart/nextjs.
 

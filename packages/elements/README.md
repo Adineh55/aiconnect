@@ -4,8 +4,10 @@ The AI Connect interface modules as custom elements, for a page without React, s
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.0/dist/aiconnect-elements.js" defer></script>
-<aiconnect-chat variant="popup" mcp="/api/mcp"></aiconnect-chat>
+<aiconnect-chat variant="popup" mcp="/api/mcp" credit></aiconnect-chat>
 ```
+
+The `credit` attribute draws the TensorPass credit under the question box, left out inside the TensorPass app; `credit='{"href": "https://example.com/ai"}'` points its link at your own page. A child with `slot="footer"` adds your own line beside it.
 
 `dist/aiconnect-loader.js`, about 8 KB, loads the script only when the visitor reaches for a chat. `dist/aiconnect-callback.js` is the sign in return page's script.
 
