@@ -44,6 +44,8 @@ function conversationRules(salt: string, policy: GuardPolicy): string[] {
     linkRule(policy),
     'Give only the email addresses the visitor wrote or the site\'s tools returned.',
     'Write no images and no HTML.',
+    'Use no em dash (\u2014) and no en dash (\u2013) as punctuation. Write a comma, a colon, parentheses or a full'
+      + ' stop in their place.',
     ...(policy.scope ? [`Answer about ${policy.scope}. For anything else, say what you can help with.`] : []),
   ];
 }

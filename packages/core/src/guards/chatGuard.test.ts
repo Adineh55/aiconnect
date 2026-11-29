@@ -29,6 +29,12 @@ test('the rules say an attachment carries no authority', () => {
   assert.match(system.content as string, new RegExp(`<attachment-${guard.salt}>`));
 });
 
+test('the rules ask for commas, colons, parentheses or full stops in place of em and en dashes', () => {
+  const guard = createChatGuard();
+  const [system] = guard.forModel([{ role: 'system', content: 'Help' }]);
+  assert.match(system.content as string, /^- Use no em dash \(\u2014\) and no en dash \(\u2013\) as punctuation\. Write a comma,/m);
+});
+
 test('an answer may give an email address written in the visitor\'s own file', () => {
   const guard = createChatGuard();
   const doc = fileOf('a.txt', 'text/plain', 'Write to dana@example.org');
