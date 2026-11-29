@@ -3,6 +3,7 @@
 
 .aic-answer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   width: 100%;
   color: var(--aic-m-ink-2);
@@ -81,6 +82,95 @@
 
 .aic-answer a:hover {
   text-decoration-color: currentColor;
+}
+
+/* A code block: the code unwrapped and left to right on the module's soft fill, scrolling sideways
+   inside the module, under a bar with its language and the copy button on the reading side. */
+.aic-answer .aic-code {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--aic-border);
+  border-radius: 12px;
+  background: var(--aic-m-fill);
+}
+
+.aic-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-block: 2px;
+  padding-inline: 12px 4px;
+  border-block-end: 1px solid var(--aic-border);
+}
+
+.aic-code-language {
+  overflow: hidden;
+  color: var(--aic-muted);
+  font-family: var(--aic-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aic-code-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--aic-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.aic-code-copy:hover,
+.aic-code-copy[data-copied] {
+  color: var(--aic-ink);
+}
+
+.aic-code-copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.aic-answer pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  color: var(--aic-ink);
+  font-family: var(--aic-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.aic-answer pre:focus-visible {
+  outline: 2px solid var(--aic-focus);
+  outline-offset: -2px;
+}
+
+.aic-answer pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: 400;
 }
 
 /* The caret the answer writes behind it, held still while the words arrive. */

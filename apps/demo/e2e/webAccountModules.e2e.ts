@@ -1,7 +1,8 @@
 // A module's chat with a web account, the gateway played: a TensorPass account without a plan gets the offer
 // to subscribe and is answered once the plan is active, the badge names the plan's level in full on a phone,
-// Sign out brings the connection step back, the question box grows without a scrollbar for one line, and an
-// answer's addresses become short links above the site's own line under the question box.
+// Sign out brings the connection step back, the question box grows without a scrollbar for one line, an
+// answer's addresses become short links above the site's own line under the question box, and an answer's code
+// block scrolls inside the module on a phone and copies its code.
 
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page, Route } from '@playwright/test';
@@ -170,4 +171,33 @@ test('an answer\'s bare address and bold link become links, above the site\'s li
   const composer = await page.locator('.aic-composer').boundingBox();
   const foot = await page.locator('.aic-module-foot').boundingBox();
   expect(foot!.y).toBeGreaterThanOrEqual(composer!.y + composer!.height);
+});
+
+test('an answer\'s code block shows its language, scrolls inside the module on a phone and copies its code', async ({
+  page, context,
+}) => {
+  const install = 'npm install @tensorpass/aiconnect @tensorpass/aiconnect-react';
+  const mount = 'export const Help = () => <AiChatPanel siteKey="tpk_live_0123456789" suggestions={["Shipping"]} />;';
+  const fence = (language: string, code: string) => `\x60\x60\x60${language}\n${code}\n\x60\x60\x60`;
+  const answer = `Install both packages:\n\n${fence('bash', install)}\n\nThen:\n${fence('tsx', mount)}`;
+  await page.setViewportSize({ width: 320, height: 720 });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await playGateway(context, { active: true, answer });
+  await signedIn(page);
+  await page.goto(`/?module=inline&siteKey=${SITE_KEY}`);
+  await ask(page, 'How do I install it?');
+  const blocks = page.locator('.aic-answer .aic-code');
+  await expect(blocks.locator('pre code')).toHaveText([install, mount]);
+  await expect(blocks.locator('.aic-code-language')).toHaveText(['bash', 'tsx']);
+  await expect(page.locator('.aic-answer')).not.toContainText('\x60\x60\x60');
+  const pre = blocks.nth(1).locator('pre');
+  expect(await pre.evaluate((box) => box.scrollWidth > box.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  const copyMount = blocks.nth(1).getByRole('button', { name: 'Copy code' });
+  await copyMount.click();
+  await expect(blocks.nth(1).getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect(blocks.nth(1).getByRole('status')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(mount);
+  await expect(copyMount).toBeVisible({ timeout: 4000 });
 });

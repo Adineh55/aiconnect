@@ -42,6 +42,13 @@ export const SearchIcon = () => (
   <Stroke size={18}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></Stroke>
 );
 
+export const CopyIcon = () => (
+  <Stroke size={14} width={2.2}>
+    <rect x="8" y="8" width="12" height="12" rx="2.5" />
+    <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" />
+  </Stroke>
+);
+
 export const CheckIcon = () => <Stroke size={12} width={3}><path d="m5 12 5 5 9-10" /></Stroke>;
 
 // Points along the reading direction; the stylesheet mirrors it in right to left.

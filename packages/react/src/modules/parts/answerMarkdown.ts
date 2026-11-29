@@ -1,7 +1,8 @@
-// The answer's text as the blocks a module draws: paragraphs, headings, and bulleted or numbered
-// lists, each made of inline runs (plain, bold, italic, code, link). Models write light Markdown
-// even when asked for plain text, so the module shows it as formatting. A mark the stream has not
-// closed yet stays plain text until its closing half arrives. An image is never drawn, since it would
+// The answer's text as the blocks a module draws: paragraphs, headings, bulleted or numbered lists,
+// each made of inline runs (plain, bold, italic, code, link), and fenced code blocks. Models write light
+// Markdown even when asked for plain text, so the module shows it as formatting. A mark the stream has
+// not closed yet stays plain text until its closing half arrives, while a code block shows the lines
+// received so far as soon as its fence opens. An image is never drawn, since it would
 // load by itself: its description stays as text. A bare web address becomes a link labelled with its
 // host and path, and a link inside bold or italic text stays a link. A link the conversation's guards
 // do not allow stays as its words.
@@ -18,7 +19,8 @@ export type InlineRun =
 export type AnswerBlock =
   | { kind: 'paragraph'; runs: InlineRun[] }
   | { kind: 'heading'; runs: InlineRun[] }
-  | { kind: 'list'; ordered: boolean; items: InlineRun[][] };
+  | { kind: 'list'; ordered: boolean; start?: number; items: InlineRun[][] }
+  | { kind: 'code'; language: string; text: string };
 
 // A bare address ends before a space, a closing bracket, a quote or an asterisk, and never on the
 // punctuation that closes a sentence: the same address the answer guard reads (LINK_TARGET in core).
@@ -32,8 +34,12 @@ const INLINE = new RegExp([
   String.raw`\*([^*\s][^*\n]*?)\*`,
 ].join('|'), 'gi');
 const BULLET = /^\s*[-*•]\s+(.*)$/;
-const NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
+const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,6}\s+(.*)$/;
+// A fence of three backticks or tildes or more opens a code block, the first word after it naming the
+// code's language. A backtick fence's line holds no other backtick, as in CommonMark.
+const FENCE = /^([ \t]*)(\x60{3,}|~{3,})(.*)$/;
+const PARTIAL_FENCE = /^[ \t]*(\x60{1,2}|~{1,2})$/;
 const WEB_OR_MAIL = /^(https?:\/\/|mailto:)/i;
 const SCHEME = /^https?:\/\//i;
 const LABEL_LENGTH = 40;
@@ -98,20 +104,22 @@ export function inlineRuns(text: string): InlineRun[] {
 
 interface ListItemLine {
   ordered: boolean;
+  number: number;
   text: string;
 }
 
 function listItem(line: string): ListItemLine | null {
   const bullet = BULLET.exec(line);
   if (bullet) {
-    return { ordered: false, text: bullet[1] };
+    return { ordered: false, number: 1, text: bullet[1] };
   }
   const numbered = NUMBERED.exec(line);
-  return numbered ? { ordered: true, text: numbered[1] } : null;
+  return numbered ? { ordered: true, number: Number(numbered[1]), text: numbered[2] } : null;
 }
 
 // Adds a line to the blocks read so far: a list item joins the list above it, a heading stands
-// alone, and other lines join the paragraph above them until a blank line ends it.
+// alone, and other lines join the paragraph above them until a blank line ends it. A numbered list
+// keeps the number of its first item, so the steps a code block splits go on counting.
 function addLine(blocks: AnswerBlock[], line: string, afterBlank: boolean): void {
   const last = blocks.at(-1);
   const item = listItem(line);
@@ -119,7 +127,8 @@ function addLine(blocks: AnswerBlock[], line: string, afterBlank: boolean): void
     if (last?.kind === 'list' && last.ordered === item.ordered) {
       last.items.push(inlineRuns(item.text));
     } else {
-      blocks.push({ kind: 'list', ordered: item.ordered, items: [inlineRuns(item.text)] });
+      const start = item.ordered ? { start: item.number } : {};
+      blocks.push({ kind: 'list', ordered: item.ordered, ...start, items: [inlineRuns(item.text)] });
     }
     return;
   }
@@ -144,15 +153,70 @@ export function keepAllowedLinks(blocks: AnswerBlock[], allowed: (href: string) 
     }
     return run.kind === 'link' && !allowed(run.href) ? { kind: 'text', text: run.text } : run;
   });
-  return blocks.map((block) => (block.kind === 'list'
-    ? { ...block, items: block.items.map(runs) }
-    : { ...block, runs: runs(block.runs) }));
+  return blocks.map((block) => {
+    if (block.kind === 'code') {
+      return block;
+    }
+    return block.kind === 'list' ? { ...block, items: block.items.map(runs) } : { ...block, runs: runs(block.runs) };
+  });
 }
 
-export function answerBlocks(text: string): AnswerBlock[] {
+type CodeBlock = Extract<AnswerBlock, { kind: 'code' }>;
+
+interface OpenCode {
+  block: CodeBlock;
+  marks: string;
+  indent: number;
+  lines: string[];
+}
+
+// Opens a code block on a fence line, after the blocks read so far.
+function openCode(line: string, blocks: AnswerBlock[]): OpenCode | null {
+  const fence = FENCE.exec(line);
+  if (!fence) {
+    return null;
+  }
+  const [, indent, marks, info] = fence;
+  if (marks.startsWith('\x60') && info.includes('\x60')) {
+    return null;
+  }
+  const block: CodeBlock = { kind: 'code', language: info.trim().split(/\s+/)[0], text: '' };
+  blocks.push(block);
+  return { block, marks, indent: indent.length, lines: [] };
+}
+
+// Adds a line to an open code block, or closes it on a fence of the same mark at least as long. Each
+// line loses the fence's own indentation, so a block written under a list item keeps only its own.
+function addCodeLine(code: OpenCode, line: string): OpenCode | null {
+  const mark = line.trim();
+  if (mark.length >= code.marks.length && [...mark].every((char) => char === code.marks[0])) {
+    return null;
+  }
+  const indent = Math.min(line.length - line.trimStart().length, code.indent);
+  code.lines.push(line.slice(indent));
+  code.block.text = code.lines.join('\n').trimEnd();
+  return code;
+}
+
+// The blocks of an answer. While it streams, a last line that may be the start of a fence (one or two
+// backticks or tildes) waits for the next piece, so the visitor never sees the marks themselves.
+export function answerBlocks(text: string, streaming = false): AnswerBlock[] {
+  const lines = text.split('\n');
+  if (streaming && PARTIAL_FENCE.test(lines.at(-1) ?? '')) {
+    lines.pop();
+  }
   const blocks: AnswerBlock[] = [];
   let afterBlank = true;
-  for (const line of text.split('\n')) {
+  let code: OpenCode | null = null;
+  for (const line of lines) {
+    if (code) {
+      code = addCodeLine(code, line);
+      continue;
+    }
+    code = openCode(line, blocks);
+    if (code) {
+      continue;
+    }
     if (!line.trim()) {
       afterBlank = true;
       continue;

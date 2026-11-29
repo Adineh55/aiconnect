@@ -112,3 +112,52 @@ test('a bare address the guards do not allow stays as its words, inside bold tex
     { kind: 'link', text: 'cafe.example/menu', href: 'https://cafe.example/menu' },
   ]);
 });
+
+test('a closed fence becomes a code block with its language, and the lines around it stay paragraphs', () => {
+  const install = 'npm install @tensorpass/aiconnect @tensorpass/aiconnect-react';
+  const blocks = answerBlocks(`Install both:\n\x60\x60\x60bash\n${install}\n\x60\x60\x60\nDone.`);
+  assert.deepEqual(blocks, [
+    { kind: 'paragraph', runs: [{ kind: 'text', text: 'Install both:' }] },
+    { kind: 'code', language: 'bash', text: install },
+    { kind: 'paragraph', runs: [{ kind: 'text', text: 'Done.' }] },
+  ]);
+});
+
+test('a fence keeps its code as written: no marks, links or images read inside it', () => {
+  const code = 'const a = **b** + `c`;\n\n[x](https://attacker.example) ![y](https://attacker.example/p.png)';
+  const [block] = keepAllowedLinks(answerBlocks(`~~~ tsx title="App"\n${code}\n~~~`), () => false);
+  assert.deepEqual(block, { kind: 'code', language: 'tsx', text: code });
+});
+
+test('backticks inside the code stay code: a shorter fence or the other mark does not close it', () => {
+  const blocks = answerBlocks('````md\n```js\nlet x = 1;\n```\n~~~\n````\nAfter');
+  assert.deepEqual(blocks.map((block) => block.kind), ['code', 'paragraph']);
+  assert.equal(blocks[0].kind === 'code' && blocks[0].text, '```js\nlet x = 1;\n```\n~~~');
+  assert.deepEqual(answerBlocks('Run ```npm test``` now').map((block) => block.kind), ['paragraph']);
+});
+
+test('while streaming, an unclosed fence shows the lines received so far and a half written fence waits', () => {
+  assert.deepEqual(answerBlocks('```tsx\nexport function App() {\n  return <Chat />;\n', true), [
+    { kind: 'code', language: 'tsx', text: 'export function App() {\n  return <Chat />;' },
+  ]);
+  assert.deepEqual(answerBlocks('```tsx\nconst a = 1;\n``', true), [
+    { kind: 'code', language: 'tsx', text: 'const a = 1;' },
+  ]);
+  assert.deepEqual(answerBlocks('Install:\n`', true), [
+    { kind: 'paragraph', runs: [{ kind: 'text', text: 'Install:' }] },
+  ]);
+  assert.deepEqual(answerBlocks('```', true), [{ kind: 'code', language: '', text: '' }]);
+});
+
+test('a fence under a list item loses its indentation, and the numbered steps after it go on counting', () => {
+  const blocks = answerBlocks('1. Install:\n   ```bash\n   npm install\n     --save\n   ```\n'
+    + '2. Mount the chat\n3. Ask');
+  assert.deepEqual(blocks, [
+    { kind: 'list', ordered: true, start: 1, items: [[{ kind: 'text', text: 'Install:' }]] },
+    { kind: 'code', language: 'bash', text: 'npm install\n  --save' },
+    {
+      kind: 'list', ordered: true, start: 2,
+      items: [[{ kind: 'text', text: 'Mount the chat' }], [{ kind: 'text', text: 'Ask' }]],
+    },
+  ]);
+});

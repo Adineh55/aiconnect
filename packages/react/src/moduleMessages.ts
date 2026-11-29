@@ -62,6 +62,9 @@ export interface ModuleMessages extends LauncherMessages {
   imageOf: string;
   previousImage: string;
   nextImage: string;
+  // The button of an answer's code block, and what it says once the code is copied.
+  copyCode: string;
+  codeCopied: string;
 }
 
 const enModules: ModuleMessages = {
@@ -113,6 +116,8 @@ const enModules: ModuleMessages = {
   imageOf: 'Image {index} of {count}',
   previousImage: 'Previous image',
   nextImage: 'Next image',
+  copyCode: 'Copy code',
+  codeCopied: 'Copied',
 };
 
 const frModules: ModuleMessages = {
@@ -164,6 +169,8 @@ const frModules: ModuleMessages = {
   imageOf: 'Image {index} sur {count}',
   previousImage: 'Image précédente',
   nextImage: 'Image suivante',
+  copyCode: 'Copier le code',
+  codeCopied: 'Copié',
 };
 
 const heModules: ModuleMessages = {
@@ -215,6 +222,8 @@ const heModules: ModuleMessages = {
   imageOf: 'תמונה {index} מתוך {count}',
   previousImage: 'התמונה הקודמת',
   nextImage: 'התמונה הבאה',
+  copyCode: 'העתקת הקוד',
+  codeCopied: 'הועתק',
 };
 
 const arModules: ModuleMessages = {
@@ -266,6 +275,8 @@ const arModules: ModuleMessages = {
   imageOf: 'الصورة {index} من {count}',
   previousImage: 'الصورة السابقة',
   nextImage: 'الصورة التالية',
+  copyCode: 'نسخ الشيفرة',
+  codeCopied: 'تم النسخ',
 };
 
 const zhModules: ModuleMessages = {
@@ -316,6 +327,8 @@ const zhModules: ModuleMessages = {
   imageOf: '第 {index} 张，共 {count} 张',
   previousImage: '上一张图片',
   nextImage: '下一张图片',
+  copyCode: '复制代码',
+  codeCopied: '已复制',
 };
 
 export const builtInModuleMessages: Record<Locale, ModuleMessages> = {

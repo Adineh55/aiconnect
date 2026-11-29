@@ -1,5 +1,5 @@
-// The answer as it streams: its light Markdown drawn as paragraphs, headings and lists, with the
-// cyan caret at the end of the text while more is coming. Only the links the conversation's guards
+// The answer as it streams: its light Markdown drawn as paragraphs, headings, lists and code blocks,
+// with the cyan caret at the end of the text while more is coming. Only the links the conversation's guards
 // allow are drawn, and those to other sites open in a new tab. A safe answer that replaced what a guard
 // stopped is marked, for the site's styles.
 
@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { answerBlocks, keepAllowedLinks, onSite } from './answerMarkdown.ts';
 import type { AnswerBlock, InlineRun } from './answerMarkdown.ts';
+import { AnswerCode } from './AnswerCode.tsx';
 
 function Run({ run }: { run: InlineRun }) {
   switch (run.kind) {
@@ -34,11 +35,14 @@ function Runs({ runs, caret }: { runs: InlineRun[]; caret: ReactNode }) {
 }
 
 function Block({ block, caret }: { block: AnswerBlock; caret: ReactNode }) {
+  if (block.kind === 'code') {
+    return <AnswerCode language={block.language} text={block.text} caret={caret} />;
+  }
   if (block.kind === 'list') {
     const items = block.items.map((runs, index) => (
       <li key={index}><Runs runs={runs} caret={index === block.items.length - 1 ? caret : null} /></li>
     ));
-    return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+    return block.ordered ? <ol start={block.start}>{items}</ol> : <ul>{items}</ul>;
   }
   const className = block.kind === 'heading' ? 'aic-answer-heading' : undefined;
   return <p className={className}><Runs runs={block.runs} caret={caret} /></p>;
@@ -52,7 +56,10 @@ interface AnswerTextProps {
 }
 
 export function AnswerText({ text, streaming, linkAllowed, blocked }: AnswerTextProps) {
-  const blocks = useMemo(() => keepAllowedLinks(answerBlocks(text), linkAllowed), [text, linkAllowed]);
+  const blocks = useMemo(
+    () => keepAllowedLinks(answerBlocks(text, streaming), linkAllowed),
+    [text, streaming, linkAllowed],
+  );
   if (blocks.length === 0) {
     return null;
   }
