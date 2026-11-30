@@ -1,6 +1,8 @@
 // The TensorPass credit a module draws at its foot when the site turns `credit` on: where its link goes,
-// and whether it shows. Inside the TensorPass app the visitor is already in TensorPass, so the credit stays
-// out there. The link names the site as its source, as the credits sites wrote themselves did.
+// and whether it shows. Inside the TensorPass app's own browser (host 'app') the visitor is already in
+// TensorPass, so the credit stays out there; a page in another browser of the phone that the app answers over
+// the local connection (host 'local') keeps it. The link names the site as its source, as the credits sites
+// wrote themselves did.
 
 import type { WalletHost } from '@tensorpass/aiconnect';
 

@@ -1,6 +1,7 @@
 // The foot of a module: the site's own line, such as a privacy note, and the TensorPass credit when the
-// site turns `credit` on. The credit stays out inside the TensorPass app, which a wallet already on the page
-// says at once, so the app's pages never show it. A module draws no foot when it has neither.
+// site turns `credit` on. The credit stays out inside the TensorPass app's own browser, which a wallet already
+// on the page says at once, so the app's pages never show it; Chrome answered by the app keeps it. A module
+// draws no foot when it has neither.
 
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';

@@ -1,5 +1,5 @@
 // The TensorPass credit at a module's foot: shown when the site turns it on, except inside the TensorPass
-// app, and linked to TensorPass with the site named as the source.
+// app's own browser, and linked to TensorPass with the site named as the source.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -10,6 +10,11 @@ test('the credit shows when the site turns it on, with no wallet, a wallet not y
   assert.equal(creditShown({ href: 'https://example.com/ai' }, 'extension'), true);
   assert.equal(creditShown(undefined, 'extension'), false);
   assert.equal(creditShown(false, null), false);
+});
+
+test('a page the TensorPass app answers from another browser of the phone keeps the credit', () => {
+  assert.equal(creditShown(true, 'local'), true);
+  assert.equal(creditShown({ href: 'https://example.com/ai' }, 'local'), true);
 });
 
 test('inside the TensorPass app the credit stays out', () => {

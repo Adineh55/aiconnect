@@ -151,7 +151,7 @@ test('the page tries the ports in order and keeps the first app that greets it w
   const { app, connection, storage } = await handedOver();
   app.plays = { [LOCAL_PORTS[0]]: 'refuse', [LOCAL_PORTS[1]]: 'wrongVersion', [LOCAL_PORTS[2]]: 'greet' };
   const wallet = await connection.connect();
-  assert.equal(wallet?.host, 'app');
+  assert.equal(wallet?.host, 'local');
   assert.equal(wallet?.isAIWallet, true);
   const session = JSON.parse(storage.getItem('tensorpass.localConnection')!).id;
   assert.deepEqual(app.sockets.map((socket) => socket.url), LOCAL_PORTS.slice(0, 3)

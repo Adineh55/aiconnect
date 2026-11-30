@@ -41,8 +41,11 @@ export class WalletRequestError extends Error {
   }
 }
 
-// Where the wallet runs: a browser extension, or the browser of the TensorPass app on a phone.
-export type WalletHost = 'extension' | 'app';
+// Where the wallet runs: a browser extension, the browser of the TensorPass app on a phone, or the TensorPass app
+// answering a page in another browser of the same phone over the local connection (localConnection/).
+export type WalletHost = 'extension' | 'app' | 'local';
+
+const HOSTS = new Set<unknown>(['extension', 'app', 'local'] satisfies WalletHost[]);
 
 export interface WalletProvider {
   isAIWallet: true;
@@ -69,12 +72,13 @@ export function presentWallet(): WalletProvider | null {
   return present?.isAIWallet ? present : null;
 }
 
-// Where a wallet runs, an extension unless it says otherwise; null without a wallet.
+// Where a wallet runs, as it says; an extension for a wallet that says nothing or a host this SDK does not know,
+// and null without a wallet.
 export function walletHostOf(wallet: WalletProvider | null): WalletHost | null {
   if (!wallet) {
     return null;
   }
-  return wallet.host === 'app' ? 'app' : 'extension';
+  return HOSTS.has(wallet.host) ? wallet.host as WalletHost : 'extension';
 }
 
 export function findWallet(): Promise<WalletProvider | null> {

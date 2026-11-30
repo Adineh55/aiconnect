@@ -1,5 +1,5 @@
 // The wallet a page in an Android browser reaches through the TensorPass app on the same phone. It behaves as
-// `window.aiwallet` does, with `host: 'app'`, and speaks the same window protocol as the wallet's page script
+// `window.aiwallet` does, with `host: 'local'`, and speaks the same window protocol as the wallet's page script
 // (src/page/inpage.ts of AI Wallet): it sends `request`, `cancel`, `frame`, `finish` and `listening` messages
 // without their `source`, and the app's bridge answers with `event` and `notice` messages. A chat streams who
 // answers, then its text, before its result; a dictation streams its words. When the socket closes, each
@@ -59,7 +59,7 @@ export class LocalWallet {
     this.line = line;
     this.provider = Object.freeze({
       isAIWallet: true,
-      host: 'app',
+      host: 'local',
       request: (method: string, params?: unknown, onEvent?: (event: ChatEvent) => void, signal?: AbortSignal) =>
         this.send({ id: crypto.randomUUID(), method, params, onEvent: onEvent as Outgoing['onEvent'], signal }),
       onLink: (listener: (link: WalletLink) => void) => this.onLink(listener),

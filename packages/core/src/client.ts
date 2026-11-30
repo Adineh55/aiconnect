@@ -187,8 +187,9 @@ export class AiConnect {
     return this.current;
   }
 
-  // Where the visitor's wallet runs: 'app' in the browser of the TensorPass app, 'extension' in a browser
-  // extension, null while no wallet is known. A wallet the page holds on load is known at once; one that
+  // Where the visitor's wallet runs: 'app' in the browser of the TensorPass app, 'local' in another browser of
+  // the phone the app answers over the local connection, 'extension' in a browser extension, null while no
+  // wallet is known. A wallet the page holds on load is known at once; one that
   // announces itself later is known when the state leaves `checking`, so a listener of the state reads it.
   get walletHost(): WalletHost | null {
     return walletHostOf(this.foundWallet ?? presentWallet());

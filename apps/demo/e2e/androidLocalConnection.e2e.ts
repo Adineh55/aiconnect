@@ -89,6 +89,9 @@ test('Use TensorPass hands over to the app, and the answer streams over the loca
     await expect(page.locator('.aic-answer')).toContainText('Try');
     release();
     await expect(page.locator('.aic-answer')).toHaveText('Try Piranesi.');
+    // Chrome is not the app's own browser: the wallet says host 'local' and the module keeps its credit.
+    await expect(page.locator('.aic-module-foot').getByRole('link', { name: 'AI features powered by TensorPass' }))
+      .toBeVisible();
     expect(app.origins).toEqual([ORIGIN]);
     const methods = app.received.map((message) => (message as { request?: PlayedRequest }).request?.method);
     expect(methods).toEqual(expect.arrayContaining(['status', 'chat']));

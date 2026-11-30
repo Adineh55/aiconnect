@@ -1,6 +1,7 @@
 // The TensorPass credit a module draws at its foot when the site sets `credit`: shown with a wallet in a
-// browser extension, with a wallet older than its `host` and without a wallet; left out inside the TensorPass
-// app, whose browser gives pages a wallet with host 'app', in the React modules and in the Web Components.
+// browser extension, with the TensorPass app answering Chrome over the local connection (host 'local'), with a
+// wallet older than its `host` and without a wallet; left out inside the TensorPass app, whose browser gives
+// pages a wallet with host 'app', in the React modules and in the Web Components.
 
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -30,7 +31,13 @@ async function stubWallet(page: Page, { host, late = false }: { host?: string; l
 
 const creditOf = (page: Page) => page.locator('.aic-module-foot').getByRole('link', { name: CREDIT });
 
-for (const { name, host } of [{ name: 'an extension', host: 'extension' }, { name: 'an older wallet' }]) {
+const SHOWN = [
+  { name: 'an extension', host: 'extension' },
+  { name: 'the TensorPass app answering Chrome over the local connection', host: 'local' },
+  { name: 'an older wallet' },
+];
+
+for (const { name, host } of SHOWN) {
   test(`with ${name} the credit shows, linked to TensorPass with the site as its source`, async ({ page }) => {
     await stubWallet(page, { host });
     await page.goto('/?module=inline');
