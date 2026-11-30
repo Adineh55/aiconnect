@@ -25,6 +25,14 @@ export interface PhoneMessages {
   appBrowserButton: string;
 }
 
+// The step in Chrome and the other Chromium browsers of Android without the wallet: Use TensorPass opens the
+// TensorPass app on the phone, which answers the site with the visitor's AI accounts.
+export interface AndroidMessages {
+  title: string;
+  text: string;
+  button: string;
+}
+
 export interface PickerMessages {
   dir: 'ltr' | 'rtl';
   title: string;
@@ -52,6 +60,7 @@ export interface PickerMessages {
   // The wallet's popover then leads with the button that allows it on every website.
   safariAlreadyAdded: string;
   phone: PhoneMessages;
+  android: AndroidMessages;
   // By the reason the wallet gave; `failed` covers every other failure.
   refusals: Record<WalletRefusal | 'failed', RefusalStep>;
 }
@@ -92,6 +101,11 @@ const en: PickerMessages = {
     appOnlyText: 'On an iPhone, AI Wallet answers sites in its own app. Open this page there.',
     safariButton: 'Open in Safari',
     appBrowserButton: 'Open in AI Wallet',
+  },
+  android: {
+    title: 'Use your AI on this phone',
+    text: 'This site answers through the TensorPass app on this phone, with your AI accounts.',
+    button: 'Use TensorPass',
   },
   refusals: {
     declined: {
@@ -151,6 +165,11 @@ const fr: PickerMessages = {
     safariButton: 'Ouvrir dans Safari',
     appBrowserButton: 'Ouvrir dans AI Wallet',
   },
+  android: {
+    title: 'Utilisez votre IA sur ce téléphone',
+    text: 'Ce site répond par l\'app TensorPass de ce téléphone, avec vos comptes d\'IA.',
+    button: 'Utiliser TensorPass',
+  },
   refusals: {
     declined: {
       title: 'Vous avez refusé ce site',
@@ -206,6 +225,11 @@ const he: PickerMessages = {
     appOnlyText: 'באייפון, AI Wallet עונה לאתרים באפליקציה שלו. פתחו את הדף שם.',
     safariButton: 'פתיחה ב Safari',
     appBrowserButton: 'פתיחה ב AI Wallet',
+  },
+  android: {
+    title: 'השתמשו בבינה המלאכותית שלכם בטלפון הזה',
+    text: 'האתר הזה עונה דרך האפליקציה TensorPass בטלפון הזה, עם חשבונות הבינה המלאכותית שלכם.',
+    button: 'שימוש ב TensorPass',
   },
   refusals: {
     declined: {
@@ -264,6 +288,11 @@ const ar: PickerMessages = {
     safariButton: 'فتح في Safari',
     appBrowserButton: 'فتح في AI Wallet',
   },
+  android: {
+    title: 'استخدم الذكاء الاصطناعي الخاص بك على هذا الهاتف',
+    text: 'يجيب هذا الموقع عبر تطبيق TensorPass على هذا الهاتف، بحسابات الذكاء الاصطناعي الخاصة بك.',
+    button: 'استخدام TensorPass',
+  },
   refusals: {
     declined: {
       title: 'لقد رفضت هذا الموقع',
@@ -318,6 +347,11 @@ const zh: PickerMessages = {
     appOnlyText: '在 iPhone 上，AI Wallet 在它自己的 App 中回答网站。请在那里打开此页面。',
     safariButton: '在 Safari 中打开',
     appBrowserButton: '在 AI Wallet 中打开',
+  },
+  android: {
+    title: '在这部手机上使用你的 AI',
+    text: '这个网站通过这部手机上的 TensorPass App，用你的 AI 账户来回答。',
+    button: '使用 TensorPass',
   },
   refusals: {
     declined: {

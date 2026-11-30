@@ -2,8 +2,8 @@
 // words: connect the wallet, get it on this device (with, in Safari, how to allow a wallet already added on
 // every website), approve the site, or try again after a refusal.
 // Its buttons run the step themselves, as the connect window's do: the store link opens the wallet's listing
-// under the marks of the plans it answers with, a phone's links hand the page over, and connect asks the
-// wallet, whose window opens at once.
+// under the marks of the plans it answers with, a phone's links hand the page over, Use TensorPass opens the
+// TensorPass app on Android, and connect asks the wallet, whose window opens at once.
 
 import type { AiConnect, ConnectionState } from '@tensorpass/aiconnect';
 import { useAiConnect } from '../../AiConnectProvider.tsx';
@@ -20,8 +20,10 @@ interface Step {
   text: string;
   // A second line under the text, for the visitor the main text does not cover.
   aside?: string;
-  // The links that get the wallet, or the label of the button that connects it.
+  // The links that get the wallet, the label of the button that opens the TensorPass app, or of the one that
+  // connects the wallet.
   links?: WalletLink[];
+  handOver?: string;
   connect?: string;
   live?: boolean;
 }
@@ -74,6 +76,16 @@ function WalletLinks({ links }: { links: WalletLink[] }) {
   );
 }
 
+function HandOverAction({ label }: { label: string }) {
+  const { client } = useAiConnect();
+  const tracking = useActionAttribute('install');
+  return (
+    <div className="aic-note-actions">
+      <button type="button" className="aic-button" onClick={() => client.handOverToApp()} {...tracking}>{label}</button>
+    </div>
+  );
+}
+
 function ConnectAction({ label }: { label: string }) {
   const { client } = useAiConnect();
   const tracking = useActionAttribute('connect');
@@ -94,7 +106,8 @@ export function ConnectNote({ pending, compact = false }: { pending: boolean; co
         {step.text ? <p className="aic-note-text">{step.text}</p> : null}
         {step.aside ? <p className="aic-note-text">{step.aside}</p> : null}
       </div>
-      {step.links ? <WalletLinks links={step.links} /> : null}
+      {step.links?.length ? <WalletLinks links={step.links} /> : null}
+      {step.handOver ? <HandOverAction label={step.handOver} /> : null}
       {step.connect ? <ConnectAction label={step.connect} /> : null}
     </div>
   );

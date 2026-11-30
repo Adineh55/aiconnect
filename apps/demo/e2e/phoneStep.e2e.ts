@@ -1,6 +1,7 @@
 // What a visitor without AI Wallet is offered on a phone, in the connect window and in a module: Safari on an
-// iPhone gets the AI Wallet app, another iPhone browser hands the page to Safari or to the app, and Android
-// keeps the wallet's page.
+// iPhone gets the AI Wallet app, another iPhone browser hands the page to Safari or to the app, Firefox for
+// Android adds the wallet from Firefox Add-ons, and a web view on Android keeps the wallet's page. Chrome on
+// Android uses the TensorPass app (androidLocalConnection.e2e.ts).
 
 import { devices, expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -82,14 +83,30 @@ test.describe('Chrome on an iPhone with iOS 16', () => {
   });
 });
 
-test.describe('Chrome on Android', () => {
-  test.use(phone(devices['Pixel 7']));
+const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 15; Mobile; rv:145.0) Gecko/145.0 Firefox/145.0';
+const WEBVIEW_ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP4A.250105.002; wv) AppleWebKit/537.36 '
+  + '(KHTML, like Gecko) Version/4.0 Chrome/142.0.7444.102 Mobile Safari/537.36';
+
+test.describe('Firefox on Android', () => {
+  test.use(phone(devices['Pixel 7'], FIREFOX_ANDROID));
+
+  test('the connect window adds the wallet from Firefox Add-ons', async ({ page }) => {
+    const dialog = await openConnectWindow(page);
+    await expect(dialog.getByText('Add AI Wallet to Firefox and this site answers', { exact: false })).toBeVisible();
+    const install = dialog.getByRole('link', { name: 'Add to Firefox' });
+    await expect(install).toHaveAttribute('href', 'https://addons.mozilla.org/en-US/firefox/addon/ai-wallet/');
+    await expect(install).toHaveAttribute('target', '_blank');
+  });
+});
+
+test.describe('A web view on Android', () => {
+  test.use(phone(devices['Pixel 7'], WEBVIEW_ANDROID));
 
   test('the connect window keeps the wallet\'s page', async ({ page }) => {
     const dialog = await openConnectWindow(page);
-    await expect(dialog.getByText('Add AI Wallet to your browser')).toBeVisible();
+    await expect(dialog.getByText('Add AI Wallet to your browser', { exact: false })).toBeVisible();
     const install = dialog.getByRole('link', { name: 'Install AI Wallet' });
     await expect(install).toHaveAttribute('href', 'https://tensorpass.app/wallet');
-    await expect(install).toHaveAttribute('target', '_blank');
+    await expect(dialog.getByRole('button', { name: 'Use TensorPass' })).toHaveCount(0);
   });
 });

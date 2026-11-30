@@ -1,0 +1,102 @@
+// Chrome on Android without the wallet, end to end: Use TensorPass hands the tab's session to the TensorPass
+// app through an intent address, the app (played in Node, playedTensorPassApp.ts) listens on the loopback,
+// and once the tab is visible again the page connects, checks the app's hello and asks its question over
+// sealed frames; the answer streams into the module, and a reload connects again on the same session.
+// Chrome on Android is emulated in Chromium from Playwright's device list.
+
+import { devices, expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { handOverOf, PlayedTensorPassApp } from './playedTensorPassApp.ts';
+import type { PlayedRequest } from './playedTensorPassApp.ts';
+
+const PIXEL = devices['Pixel 7'];
+const ORIGIN = 'http://localhost:4615';
+const PAGE = `${ORIGIN}/?module=inline`;
+const FIRST_PORT = 47760;
+const LINK = { connected: true, providerName: 'Claude', model: 'claude-sonnet-4-5' };
+
+test.use({
+  userAgent: PIXEL.userAgent,
+  viewport: PIXEL.viewport,
+  deviceScaleFactor: PIXEL.deviceScaleFactor,
+  isMobile: PIXEL.isMobile,
+  hasTouch: PIXEL.hasTouch,
+});
+
+// The address the page opens: Chromium on a computer has no app for an intent address and stays on the page,
+// so the test reads the navigation the page asked for from the DevTools protocol.
+async function handOverAddress(page: Page, click: () => Promise<void>): Promise<string> {
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('Page.enable');
+  const requested = new Promise<string>((resolve) => {
+    devtools.on('Page.frameRequestedNavigation', ({ url }) => {
+      if (url.startsWith('intent:')) {
+        resolve(url);
+      }
+    });
+  });
+  await click();
+  return requested;
+}
+
+// The app answers a link to the site, and a chat that streams who answers and its text, holding its second
+// half until the test has seen the first.
+function playOf(halfway: Promise<void>) {
+  return async function* play(request: PlayedRequest): AsyncGenerator<object> {
+    if (request.method !== 'chat') {
+      yield { kind: 'result', result: LINK };
+      return;
+    }
+    yield { kind: 'start', providerName: LINK.providerName, model: LINK.model };
+    yield { kind: 'text', delta: 'Try ' };
+    await halfway;
+    yield { kind: 'text', delta: 'Piranesi.' };
+    yield {
+      kind: 'result',
+      result: { message: { role: 'assistant', content: 'Try Piranesi.' }, finishReason: 'stop', model: LINK.model },
+    };
+  };
+}
+
+test('the connect window offers Use TensorPass as a button, with no link', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Connect your AI' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Connect your AI' });
+  await expect(dialog.getByText('Use your AI on this phone')).toBeVisible();
+  await expect(dialog.getByText('This site answers through the TensorPass app on this phone, with your AI accounts.'))
+    .toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Use TensorPass' })).toBeVisible();
+  await expect(dialog.getByRole('link')).toHaveCount(0);
+});
+
+test('Use TensorPass hands over to the app, and the answer streams over the local connection', async ({ page }) => {
+  await page.goto(PAGE);
+  const address = await handOverAddress(page, () => page.getByRole('button', { name: 'Use TensorPass' }).click());
+  const handOver = handOverOf(address);
+  expect(handOver.url).toBe(PAGE);
+  expect(Buffer.from(handOver.session, 'base64url')).toHaveLength(16);
+  expect(Buffer.from(handOver.key, 'base64url')).toHaveLength(65);
+
+  let release = () => undefined as void;
+  const app = new PlayedTensorPassApp(handOver, playOf(new Promise((resolve) => {
+    release = resolve;
+  })));
+  await app.listen(FIRST_PORT + 1);
+  try {
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByRole('textbox', { name: 'Ask a question' }).fill('A book about the sea');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.locator('.aic-answer')).toContainText('Try');
+    release();
+    await expect(page.locator('.aic-answer')).toHaveText('Try Piranesi.');
+    expect(app.origins).toEqual([ORIGIN]);
+    const methods = app.received.map((message) => (message as { request?: PlayedRequest }).request?.method);
+    expect(methods).toEqual(expect.arrayContaining(['status', 'chat']));
+
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Ask a question' })).toBeVisible();
+    expect(app.origins).toEqual([ORIGIN, ORIGIN]);
+  } finally {
+    await app.close();
+  }
+});

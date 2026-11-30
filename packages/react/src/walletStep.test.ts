@@ -46,9 +46,23 @@ test('before iOS 17 another browser hands the page to the app alone', () => {
   assert.deepEqual(step.links.map(({ label }) => label), ['Open in AI Wallet']);
 });
 
-test('every language words the phone step without naming an extension or a reload', () => {
+test('Chrome on Android gets Use TensorPass, a button that hands the page to the app, and no link', () => {
+  const step = walletStep({ kind: 'androidApp' }, en);
+  assert.equal(step.title, 'Use your AI on this phone');
+  assert.equal(step.text, 'This site answers through the TensorPass app on this phone, with your AI accounts.');
+  assert.equal(step.handOver, 'Use TensorPass');
+  assert.deepEqual(step.links, []);
+  assert.equal(step.aside, undefined);
   for (const [locale, messages] of Object.entries(builtInMessages)) {
-    for (const [key, text] of Object.entries(messages.phone)) {
+    const worded = walletStep({ kind: 'androidApp' }, messages);
+    assert.match(worded.text, /TensorPass/, locale);
+    assert.match(worded.handOver ?? '', /TensorPass/, locale);
+  }
+});
+
+test('every language words the phone steps without naming an extension or a reload', () => {
+  for (const [locale, messages] of Object.entries(builtInMessages)) {
+    for (const [key, text] of Object.entries({ ...messages.phone, ...messages.android })) {
       assert.ok(text.length > 0, `${locale}.${key}`);
       assert.doesNotMatch(text, /extension|reload|recharg|תוסף|إضافة|扩展|\s[-–—]\s|--/i, `${locale}.${key}`);
     }

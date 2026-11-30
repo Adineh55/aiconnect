@@ -1,7 +1,8 @@
 // The visitor's browser, which names the button that adds AI Wallet and picks where it installs from.
 // This is the one place that knows where each browser gets the wallet: Chrome, Edge, Brave and Opera add it
 // from its Chrome Web Store listing and Firefox from its Firefox Add-ons listing, public since 18 November
-// 2026. Safari and the browsers of phones have no listing yet and go to the wallet's page.
+// 2026. Safari and the browsers of phones go to the wallet's page here; the route of a phone (walletRoute.ts)
+// sends Firefox for Android to its Firefox Add-ons listing.
 
 export type VisitorBrowser = 'chrome' | 'edge' | 'brave' | 'opera' | 'firefox' | 'safari' | 'other';
 
@@ -96,18 +97,24 @@ interface NavigatorSignals {
   brave?: unknown;
 }
 
-/** The browser this page runs in, or `other` where there is no browser, as on a server. */
-export function visitorBrowser(): VisitorBrowser {
+/** What this page can read of its browser, or null where there is no browser, as on a server. */
+export function visitorSignals(): BrowserSignals | null {
   const nav = (globalThis as { navigator?: NavigatorSignals }).navigator;
   if (!nav?.userAgent) {
-    return 'other';
+    return null;
   }
-  return browserOf({
+  return {
     userAgent: nav.userAgent,
     brands: nav.userAgentData?.brands?.map((entry) => entry.brand) ?? [],
     brave: nav.brave !== undefined,
     mobile: nav.userAgentData?.mobile === true,
-  });
+  };
+}
+
+/** The browser this page runs in, or `other` where there is no browser, as on a server. */
+export function visitorBrowser(): VisitorBrowser {
+  const signals = visitorSignals();
+  return signals ? browserOf(signals) : 'other';
 }
 
 /** The store that adds AI Wallet to `browser`, or null where no store lists it. */

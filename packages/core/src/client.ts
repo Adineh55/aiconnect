@@ -3,6 +3,8 @@
 // the site then chats through the wallet, which answers with the account the visitor picked for
 // this site. The site never sees a credential. A site the visitor approved connects on its own on
 // later visits, and its state follows the account the visitor picks for it in the wallet.
+// On Android, Chrome and the other Chromium browsers reach the wallet through the TensorPass app on the phone,
+// over the local connection the visitor starts with `handOverToApp` (localConnection/localConnection.ts).
 // In a browser without the wallet, the visitor can sign in on the page to OpenRouter, or to TensorPass's
 // plan when the site gave its site key (see webAccounts/webAccountSource.ts). The credential of such an
 // account lives in the site's own storage, where the site's scripts can read it.
@@ -19,6 +21,7 @@ import { WebAccountSource } from './webAccounts/webAccountSource.ts';
 import type { WebAccountOptions } from './webAccounts/webAccountSource.ts';
 import type { PlanAccess } from './webAccounts/tensorPassPlan.ts';
 import type { WebAccountId } from './webAccounts/webAccountStore.ts';
+import { localConnection } from './localConnection/localConnection.ts';
 import { visitorWalletRoute } from './walletRoute.ts';
 import type { WalletRoute } from './walletRoute.ts';
 import { createWalletFetch } from './wireProtocols/walletFetch.ts';
@@ -110,10 +113,21 @@ export class AiConnect {
     return walletInstallUrl(this.browser);
   }
 
-  // Where a visitor without the wallet gets it on this device: the browser's install page, or on an iPhone
-  // the AI Wallet app, reached from Safari or by handing the page over from another browser.
+  // Where a visitor without the wallet gets it on this device: the browser's install page, on an iPhone the AI
+  // Wallet app, reached from Safari or by handing the page over from another browser, and on Android the
+  // TensorPass app, which `handOverToApp` opens.
   get walletRoute(): WalletRoute {
     return visitorWalletRoute();
+  }
+
+  // Use TensorPass, on Android: opens the TensorPass app with a new session for this tab. Once the visitor is
+  // back, the page connects to the app and the state follows the wallet the app answers with. Call it from
+  // the visitor's click, since the browser opens an app only from one.
+  async handOverToApp(): Promise<void> {
+    const connection = localConnection();
+    if (connection) {
+      window.location.assign(await connection.handOver(window.location.href));
+    }
   }
 
   // A `fetch` for the AI SDKs: it answers their requests through the wallet, in their own protocol.
@@ -133,6 +147,10 @@ export class AiConnect {
     // A client built during a server render stays in the checking state, and so does a sign in's popup,
     // which hands its answer to the page that opened it and closes.
     if (typeof window !== 'undefined' && this.web.takeCallback() !== 'window') {
+      localConnection()?.watch(window);
+      window.addEventListener('aiwallet:announce', (event) => {
+        this.walletArrived((event as CustomEvent<WalletProvider>).detail);
+      });
       this.reconnect();
     }
   }
@@ -237,13 +255,29 @@ export class AiConnect {
     });
   }
 
+  // The wallet the page announces, or the one the TensorPass app answers with when this tab holds a session.
   private findWallet(): Promise<WalletProvider | null> {
-    this.wallet ??= findWallet().then((wallet) => {
-      this.foundWallet = wallet;
-      wallet?.onLink((link) => this.apply(wallet, link));
-      return wallet;
-    });
+    this.wallet ??= findWallet()
+      .then(async (wallet) => wallet ?? await localConnection()?.connect() ?? null)
+      .then((wallet) => wallet && this.adopt(wallet));
     return this.wallet;
+  }
+
+  private adopt(wallet: WalletProvider): WalletProvider {
+    this.foundWallet = wallet;
+    wallet.onLink((link) => this.apply(wallet, link));
+    return wallet;
+  }
+
+  // A wallet that announces itself once the page settled without one, as the TensorPass app's does when the
+  // visitor comes back to Chrome from it, becomes the page's wallet.
+  private walletArrived(wallet: WalletProvider | null | undefined): void {
+    if (!wallet?.isAIWallet || !this.walletMissing || this.current.status !== 'noWallet') {
+      return;
+    }
+    this.walletMissing = false;
+    this.wallet = Promise.resolve(this.adopt(wallet));
+    void this.reconnect();
   }
 
   // A site the visitor already approved connects without asking anything.

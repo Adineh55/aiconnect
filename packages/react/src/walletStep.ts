@@ -1,6 +1,7 @@
 // The step a visitor without the wallet sees, in the connect window and in the modules: the words and the links
 // for the route the client read for this device. A computer adds the wallet to its browser; Safari on an
-// iPhone gets the AI Wallet app; another iPhone browser opens the page again in Safari or in the app.
+// iPhone gets the AI Wallet app; another iPhone browser opens the page again in Safari or in the app; Chrome
+// and the other Chromium browsers of Android use the TensorPass app, whose button runs the client's hand over.
 
 import type { WalletRoute } from '@tensorpass/aiconnect';
 import { alreadyAddedLine, installLabel, installText } from './messages.ts';
@@ -25,6 +26,8 @@ export interface WalletStep {
   // only on the sites the visitor allowed, so this site cannot find it until it is allowed on every website.
   aside?: string;
   links: WalletLink[];
+  // The label of the button that hands the page's session to the TensorPass app (`AiConnect.handOverToApp`).
+  handOver?: string;
 }
 
 function link(label: string, href: string, newTab: boolean, secondary = false): WalletLink {
@@ -47,6 +50,13 @@ export function walletStep(route: WalletRoute, messages: PickerMessages): Wallet
         text: phone.appText,
         aside: alreadyAddedLine(messages, 'safari'),
         links: [link(phone.appButton, route.appUrl, true)],
+      };
+    case 'androidApp':
+      return {
+        title: messages.android.title,
+        text: messages.android.text,
+        links: [],
+        handOver: messages.android.button,
       };
     case 'iphoneBrowser':
       if (!route.safariUrl) {

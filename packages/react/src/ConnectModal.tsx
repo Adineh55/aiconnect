@@ -43,6 +43,9 @@ function InstallStep() {
   const step = walletStep(client.walletRoute, messages);
   return (
     <Step live={false} title={step.title} text={step.text}>
+      {step.handOver ? (
+        <button type="button" className="aic-primary" onClick={() => client.handOverToApp()}>{step.handOver}</button>
+      ) : null}
       {step.links.map((walletLink) => (
         <a key={walletLink.href} className="aic-primary" href={walletLink.href}
           data-secondary={walletLink.secondary || undefined} {...linkTarget(walletLink)}>
