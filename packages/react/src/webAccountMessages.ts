@@ -59,7 +59,7 @@ const en: WebAccountMessages = {
 const fr: WebAccountMessages = {
   offerTitle: 'Sans extension ? Utilisez un compte ici',
   signInWith: 'Se connecter avec {account}',
-  signingInTitle: 'Continuez dans la fenêtre de {account}',
+  signingInTitle: 'Continuez dans la fenêtre {account}',
   signingInText: 'Connectez-vous dans cette fenêtre. Cette page continue toute seule.',
   cancel: 'Annuler',
   answers: { tensorpass: 'Votre abonnement TensorPass répond', openrouter: 'Votre compte OpenRouter répond' },

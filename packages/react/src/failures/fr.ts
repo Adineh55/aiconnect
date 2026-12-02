@@ -15,7 +15,7 @@ export const frFailures: FailureMessages = {
       + 'un autre compte dans {wallet}.',
     account_limit: '{account} a atteint sa limite d\'utilisation pour le moment. Réessayez plus tard, ou choisissez '
       + 'un autre compte dans {wallet}.',
-    conversation_too_long: 'Cette conversation est plus longue que ce que {account} peut lire. Commencez une '
+    conversation_too_long: 'Cette conversation est trop longue pour {account}. Commencez une '
       + 'nouvelle conversation, ou envoyez moins de fichiers.',
     provider_down: '{account} ne répond pas pour le moment. Réessayez dans un instant.',
     provider_unreachable: '{account} est injoignable. Vérifiez votre connexion internet, puis réessayez.',
@@ -25,18 +25,18 @@ export const frFailures: FailureMessages = {
       + 'réponse complète.',
     site_busy: 'Ce site pose trop de questions à la fois. Patientez un instant, puis réessayez.',
     site_daily_limit: 'Ce site a utilisé l\'IA qu\'il peut utiliser aujourd\'hui. Augmentez sa limite quotidienne '
-      + 'dans les réglages de {wallet}, ou réessayez demain.',
+      + 'dans {wallet}, rubrique Réglages, ou réessayez demain.',
     site_dictation_limit: 'Ce site a utilisé ses minutes de dictée pour aujourd\'hui. Tapez votre question, ou '
-      + 'augmentez la limite dans les réglages de {wallet}.',
+      + 'augmentez la limite dans {wallet}, rubrique Réglages.',
     wallet_locked: '{wallet} est verrouillé. Déverrouillez-le, puis réessayez.',
     wallet_not_set_up: '{wallet} n\'est pas encore configuré. Ouvrez {wallet} pour le configurer, puis réessayez.',
     no_account: '{wallet} n\'a encore aucun compte d\'IA. Ajoutez-en un dans {wallet}, puis réessayez.',
-    account_removed: 'Le compte qui répondait a été retiré de {wallet}. Posez la question de nouveau pour répondre '
+    account_removed: 'Le compte qui répondait n\'est plus dans {wallet}. Posez la question de nouveau pour répondre '
       + 'avec un autre compte.',
     site_not_connected: 'Ce site n\'est pas encore connecté à votre IA. Connectez-le, puis réessayez.',
     approval_needed: '{wallet} attend votre accord pour ce site. Cliquez sur Connecter votre IA pour l\'approuver.',
     site_declined: 'Vous avez refusé ce site dans {wallet}. Connectez-le de nouveau pour l\'approuver.',
-    wallet_window_closed: 'La fenêtre de {wallet} s\'est fermée avant la fin. Connectez le site de nouveau pour '
+    wallet_window_closed: 'La fenêtre {wallet} s\'est fermée avant la fin. Connectez le site de nouveau pour '
       + 'terminer.',
     wallet_stopped: '{wallet} s\'est arrêté avant la fin. Réessayez.',
     answer_stopped: 'La réponse a été arrêtée dans {wallet}. Posez la question de nouveau quand vous le souhaitez.',

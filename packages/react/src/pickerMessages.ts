@@ -93,9 +93,9 @@ const en: PickerMessages = {
     + 'Website.',
   phone: {
     appTitle: 'Use your AI on this iPhone',
-    appText: 'AI Wallet keeps your AI accounts on this iPhone and answers the sites you approve. '
-      + 'Install the app and allow it in Safari to use your AI here.',
-    appButton: 'Get the AI Wallet app',
+    appText: 'The TensorPass app keeps your AI accounts on this iPhone and answers the sites you approve. '
+      + 'Install it, then allow AI Wallet in Safari to use your AI here.',
+    appButton: 'Get the TensorPass app',
     switchTitle: 'Continue in Safari or in AI Wallet',
     switchText: 'On an iPhone, AI Wallet answers sites in Safari and in its own app. Open this page in either one.',
     appOnlyTitle: 'Continue in AI Wallet',
@@ -155,9 +155,9 @@ const fr: PickerMessages = {
     + 'autoriser sur tous les sites web.',
   phone: {
     appTitle: 'Utilisez votre IA sur cet iPhone',
-    appText: 'AI Wallet garde vos comptes d\'IA sur cet iPhone et répond aux sites que vous approuvez. '
-      + 'Installez l\'app et autorisez-la dans Safari pour utiliser votre IA ici.',
-    appButton: 'Obtenir l\'app AI Wallet',
+    appText: 'L\'app TensorPass garde vos comptes d\'IA sur cet iPhone et répond aux sites que vous approuvez. '
+      + 'Installez-la, puis autorisez AI Wallet dans Safari pour utiliser votre IA ici.',
+    appButton: 'Obtenir l\'app TensorPass',
     switchTitle: 'Continuez dans Safari ou dans AI Wallet',
     switchText: 'Sur iPhone, AI Wallet répond aux sites dans Safari et dans sa propre app. '
       + 'Ouvrez cette page dans l\'un des deux.',
@@ -178,7 +178,7 @@ const fr: PickerMessages = {
       action: 'Connecter à nouveau',
     },
     closed: {
-      title: 'La fenêtre de {wallet} a été fermée',
+      title: 'La fenêtre {wallet} a été fermée',
       text: 'Rouvrez-la pour finir de connecter ce site.',
       action: 'Ouvrir {wallet}',
     },
@@ -217,9 +217,9 @@ const he: PickerMessages = {
   safariAlreadyAdded: 'כבר הוספתם? לחצו על AI Wallet בסרגל הכלים של Safari ובחרו „תמיד לאשר בכל האתרים”.',
   phone: {
     appTitle: 'השתמשו בבינה המלאכותית שלכם באייפון הזה',
-    appText: 'AI Wallet שומר את חשבונות הבינה המלאכותית שלכם באייפון הזה ועונה לאתרים שאתם מאשרים. '
-      + 'התקינו את האפליקציה ואפשרו אותה ב Safari כדי להשתמש כאן בבינה המלאכותית שלכם.',
-    appButton: 'הורדת האפליקציה AI Wallet',
+    appText: 'האפליקציה TensorPass שומרת את חשבונות הבינה המלאכותית שלכם באייפון הזה ועונה לאתרים שאתם מאשרים. '
+      + 'התקינו אותה ואפשרו את AI Wallet ב Safari כדי להשתמש כאן בבינה המלאכותית שלכם.',
+    appButton: 'הורדת האפליקציה TensorPass',
     switchTitle: 'המשיכו ב Safari או ב AI Wallet',
     switchText: 'באייפון, AI Wallet עונה לאתרים ב Safari ובאפליקציה שלו. פתחו את הדף באחד מהם.',
     appOnlyTitle: 'המשיכו ב AI Wallet',
@@ -279,9 +279,9 @@ const ar: PickerMessages = {
     + 'مواقع الويب».',
   phone: {
     appTitle: 'استخدم الذكاء الاصطناعي الخاص بك على هذا الآيفون',
-    appText: 'يحتفظ AI Wallet بحسابات الذكاء الاصطناعي الخاصة بك على هذا الآيفون ويجيب على المواقع التي توافق عليها. '
-      + 'ثبّت التطبيق واسمح له في Safari لاستخدام الذكاء الاصطناعي الخاص بك هنا.',
-    appButton: 'احصل على تطبيق AI Wallet',
+    appText: 'يحتفظ تطبيق TensorPass بحسابات الذكاء الاصطناعي الخاصة بك على هذا الآيفون ويجيب على المواقع التي '
+      + 'توافق عليها. ثبّته، ثم فعّل AI Wallet في Safari لاستخدام الذكاء الاصطناعي الخاص بك هنا.',
+    appButton: 'احصل على تطبيق TensorPass',
     switchTitle: 'تابع في Safari أو في AI Wallet',
     switchText: 'على الآيفون، يجيب AI Wallet على المواقع في Safari وفي تطبيقه الخاص. افتح هذه الصفحة في أحدهما.',
     appOnlyTitle: 'تابع في AI Wallet',
@@ -340,8 +340,9 @@ const zh: PickerMessages = {
   safariAlreadyAdded: '已经添加过？点按 Safari 工具栏中的 AI Wallet，然后选择“在所有网站上始终允许”。',
   phone: {
     appTitle: '在这台 iPhone 上使用你的 AI',
-    appText: 'AI Wallet 把你的 AI 账户保存在这台 iPhone 上，并回答你批准的网站。安装这个 App 并在 Safari 中允许它，即可在这里使用你的 AI。',
-    appButton: '获取 AI Wallet App',
+    appText: 'TensorPass App 把你的 AI 账户保存在这台 iPhone 上，并回答你批准的网站。安装它，然后在 Safari 中允许 AI Wallet，'
+      + '即可在这里使用你的 AI。',
+    appButton: '获取 TensorPass App',
     switchTitle: '在 Safari 或 AI Wallet 中继续',
     switchText: '在 iPhone 上，AI Wallet 可以在 Safari 和它自己的 App 中回答网站。请在其中之一打开此页面。',
     appOnlyTitle: '在 AI Wallet 中继续',

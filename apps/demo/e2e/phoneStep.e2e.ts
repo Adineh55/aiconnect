@@ -33,7 +33,7 @@ test.describe('Safari on an iPhone', () => {
   test('the connect window offers the AI Wallet app', async ({ page }) => {
     const dialog = await openConnectWindow(page);
     await expect(dialog.getByText('Use your AI on this iPhone')).toBeVisible();
-    const app = dialog.getByRole('link', { name: 'Get the AI Wallet app' });
+    const app = dialog.getByRole('link', { name: 'Get the TensorPass app' });
     await expect(app).toHaveAttribute('href', 'https://tensorpass.app/wallet?browser=safari');
     await expect(dialog.getByRole('link')).toHaveCount(1);
   });

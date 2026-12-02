@@ -28,7 +28,7 @@ test('Safari, on a Mac as on an iPhone, tells a visitor who already added the wa
 
 test('Safari on an iPhone gets the app, and another browser hands the page to Safari then to the app', () => {
   const safari = walletStep({ kind: 'iphoneSafari', appUrl: 'https://tensorpass.app/wallet?browser=safari' }, en);
-  assert.deepEqual(safari.links.map(({ label, marks }) => [label, marks]), [['Get the AI Wallet app', false]]);
+  assert.deepEqual(safari.links.map(({ label, marks }) => [label, marks]), [['Get the TensorPass app', false]]);
   const other = walletStep({ kind: 'iphoneBrowser', safariUrl: 'x-safari-https://shop.example/', appUrl: APP_URL },
     en);
   assert.equal(other.title, 'Continue in Safari or in AI Wallet');
