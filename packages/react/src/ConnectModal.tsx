@@ -59,7 +59,7 @@ function InstallStep() {
 }
 
 function WalletStep() {
-  const { client, state, messages } = useAiConnect();
+  const { client, state, messages, failureMessages } = useAiConnect();
   const connect = () => client.connect();
   switch (state.status) {
     case 'checking':
@@ -69,7 +69,8 @@ function WalletStep() {
     case 'noWallet':
       return <InstallStep />;
     case 'error': {
-      const refusal = refusalStep(state, messages);
+      const failure = { account: '', host: client.walletHost, messages: failureMessages };
+      const refusal = refusalStep(state, messages, failure);
       return (
         <Step live={false} title={refusal.title} text={refusal.text}>
           <button type="button" className="aic-primary" onClick={connect}>{refusal.action}</button>

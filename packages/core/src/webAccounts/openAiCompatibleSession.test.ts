@@ -109,7 +109,7 @@ test('the conversation loop runs a tool the account asks for, then streams its f
   assert.equal((calls[0].body.tools as unknown[]).length, 1);
 });
 
-test('a refused call carries the provider\'s status and its own message', async () => {
+test('a refused call carries the provider\'s status, its own message and the code the site words', async () => {
   const refusal = Response.json(
     { error: { type: 'plan_error', code: 'plan_site_rate_limited', message: 'Too many requests from this site.' } },
     { status: 429, headers: { 'retry-after': '20' } },
@@ -117,6 +117,7 @@ test('a refused call carries the provider\'s status and its own message', async 
   const { fetch } = played([refusal]);
   await assert.rejects(webSession(config(fetch, { providerName: 'TensorPass' })).chat({ messages: [] }), {
     name: 'WalletRequestError', status: 429, message: 'TensorPass: Too many requests from this site.',
+    code: 'site_busy',
   });
 });
 
@@ -140,6 +141,28 @@ test('a 401 renews the credential once, and a second 401 signs the visitor out',
 test('an error the provider sends inside the stream stops the answer with its message', async () => {
   const { fetch } = played([stream([TEXT_ANSWER[0], { error: { code: 502, message: 'Upstream stopped' } }])]);
   await assert.rejects(webSession(config(fetch)).chat({ messages: [] }), {
-    status: 502, message: 'OpenRouter: Upstream stopped',
+    status: 502, message: 'OpenRouter: Upstream stopped', code: 'answer_interrupted',
   });
+});
+
+test('a provider the page cannot reach, and a stream cut after text, fail with their codes', async () => {
+  const offline: HttpFetch = async () => {
+    throw new TypeError('Failed to fetch');
+  };
+  await assert.rejects(webSession(config(offline)).chat({ messages: [] }), {
+    status: 502, code: 'provider_unreachable', message: 'OpenRouter: Failed to fetch',
+  });
+  let pulls = 0;
+  const cut = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulls += 1;
+      if (pulls === 1) {
+        controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(TEXT_ANSWER[0])}\n\n`));
+      } else {
+        controller.error(new TypeError('network error'));
+      }
+    },
+  });
+  const { fetch } = played([new Response(cut, { headers: { 'content-type': 'text/event-stream' } })]);
+  await assert.rejects(webSession(config(fetch)).chat({ messages: [] }), { code: 'answer_interrupted' });
 });

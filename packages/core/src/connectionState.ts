@@ -2,6 +2,7 @@
 // connected, and, without the wallet, an account the visitor signs in to on the page.
 
 import type { Dictation } from './dictation.ts';
+import type { WalletFailureCode } from './failures.ts';
 import type { ProviderSession, ReadableParts } from './types.ts';
 import type { WalletRefusal } from './walletProvider.ts';
 import type { WebAccountId } from './webAccounts/webAccountStore.ts';
@@ -32,4 +33,5 @@ export type ConnectionState =
     reads?: ReadableParts;
     dictation?: Dictation;
   }
-  | { status: 'error'; message: string; reason?: WalletRefusal };
+  // `code` says what failed, which the site words for the visitor (failures.ts).
+  | { status: 'error'; message: string; reason?: WalletRefusal; code?: WalletFailureCode };

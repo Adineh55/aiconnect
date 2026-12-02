@@ -13,7 +13,7 @@ import { refusalStep } from '../../messages.ts';
 import { linkTarget, walletStep } from '../../walletStep.ts';
 import type { WalletLink } from '../../walletStep.ts';
 import { useActionAttribute } from './moduleAnalytics.ts';
-import type { ModuleMessages, PickerMessages } from '../../messages.ts';
+import type { FailureMessages, ModuleMessages, PickerMessages } from '../../messages.ts';
 
 interface Step {
   title: string;
@@ -32,12 +32,13 @@ interface StepCopy {
   client: AiConnect;
   messages: PickerMessages;
   moduleMessages: ModuleMessages;
+  failureMessages: FailureMessages;
   // Whether the visitor already asked a question that waits for the connection.
   pending: boolean;
 }
 
 function connectionStep(state: ConnectionState, copy: StepCopy): Step | null {
-  const { client, messages, moduleMessages, pending } = copy;
+  const { client, messages, moduleMessages, failureMessages, pending } = copy;
   switch (state.status) {
     case 'connected':
       return null;
@@ -49,7 +50,8 @@ function connectionStep(state: ConnectionState, copy: StepCopy): Step | null {
     case 'connecting':
       return { title: messages.waitingTitle, text: messages.waitingText, live: true };
     case 'error': {
-      const refusal = refusalStep(state, messages);
+      const failure = { account: '', host: client.walletHost, messages: failureMessages };
+      const refusal = refusalStep(state, messages, failure);
       return { title: refusal.title, text: refusal.text, connect: refusal.action };
     }
     default:
@@ -93,8 +95,8 @@ function ConnectAction({ label }: { label: string }) {
 }
 
 export function ConnectNote({ pending, compact = false }: { pending: boolean; compact?: boolean }) {
-  const { client, state, messages, moduleMessages } = useAiConnect();
-  const step = connectionStep(state, { client, messages, moduleMessages, pending });
+  const { client, state, messages, moduleMessages, failureMessages } = useAiConnect();
+  const step = connectionStep(state, { client, messages, moduleMessages, failureMessages, pending });
   if (!step) {
     return null;
   }

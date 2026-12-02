@@ -182,7 +182,7 @@ test('a request and a streamed chat travel in sealed frames numbered from 1', as
     ['start', 'The Old Man ', 'and the Sea']);
 });
 
-test('an error answer keeps its status and reason, and a link notice reaches the listeners', async () => {
+test('an error answer keeps its status, reason and code, and a link notice reaches the listeners', async () => {
   const { app, connection } = await handedOver();
   const wallet = (await connection.connect())!;
   const linked = new Promise((resolve) => wallet.onLink(resolve));
@@ -191,6 +191,11 @@ test('an error answer keeps its status and reason, and a link notice reaches the
   const { request } = await app.read() as { request: { id: string } };
   await app.reply({ event: { id: request.id, kind: 'error', message: 'Declined', status: 403, reason: 'declined' } });
   await assert.rejects(connect, (error: WalletRequestError) => error.status === 403 && error.reason === 'declined');
+  const chat = wallet.request('chat', { messages: [] });
+  const { request: asked } = await app.read() as { request: { id: string } };
+  const inactive = { message: 'Your TensorPass plan is not active.', status: 402, code: 'plan_inactive' };
+  await app.reply({ event: { id: asked.id, kind: 'error', ...inactive } });
+  await assert.rejects(chat, (error: WalletRequestError) => error.status === 402 && error.code === 'plan_inactive');
   await app.reply({ notice: { kind: 'link', link: { connected: true, providerName: 'Gemini' } } });
   assert.deepEqual(await linked, { connected: true, providerName: 'Gemini' });
 });

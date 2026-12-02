@@ -3,6 +3,7 @@
 // wallet is there on load; the announce event covers a script that runs later.
 
 import type { DictationStart } from './dictation.ts';
+import type { WalletFailureCode } from './failures.ts';
 import type { ChatMessage, ChatStart, GenerationOptions, ToolDefinition, WalletLink } from './types.ts';
 
 // What a site sends with a `chat` request.
@@ -29,10 +30,10 @@ export type WalletRefusal = 'declined' | 'closed' | 'interrupted';
 export class WalletRequestError extends Error {
   readonly status: number;
   readonly reason?: WalletRefusal;
-  // The code a web account's provider gave its refusal, such as the plan gateway's `plan_inactive`.
-  readonly code?: string;
+  // What failed, which the site words for the visitor (failures.ts).
+  readonly code?: WalletFailureCode;
 
-  constructor(message: string, status: number, reason?: WalletRefusal, code?: string) {
+  constructor(message: string, status: number, reason?: WalletRefusal, code?: WalletFailureCode) {
     super(message);
     this.name = 'WalletRequestError';
     this.status = status;

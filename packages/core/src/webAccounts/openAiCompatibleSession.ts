@@ -1,9 +1,11 @@
 // The chat session of a web account: the site's page calls the account's chat completions endpoint
 // itself, with the visitor's credential, and streams the answer to the conversation loop in the same
 // events the wallet sends. The account names who answers before the first text or the result, a refused
-// call becomes a `WalletRequestError` with the provider's status and its own message, and a call refused
-// with 401 renews the credential once where the account can, then signs the visitor out.
+// call becomes a `WalletRequestError` with the provider's status, its own message for the site's developer
+// and the code the site words for the visitor (failures.ts), and a call refused with 401 renews the
+// credential once where the account can, then signs the visitor out.
 
+import { refusalCodeOf } from '../failures.ts';
 import type { ChatRequest, ChatResponse, ProviderSession } from '../types.ts';
 import { WalletRequestError } from '../walletProvider.ts';
 import { AnswerAssembly, requestBody } from './openAiWire.ts';
@@ -45,16 +47,35 @@ async function refusalOf(config: WebSessionConfig, response: Response): Promise<
     // The body is not JSON; its start stands as the message.
   }
   const status = response.status;
-  return new WalletRequestError(`${config.providerName}: ${message || `HTTP ${status}`}`, status, undefined, code);
+  return new WalletRequestError(
+    `${config.providerName}: ${message || `HTTP ${status}`}`, status, undefined, refusalCodeOf(status, code),
+  );
 }
 
-function send(config: WebSessionConfig, headers: Record<string, string>, request: ChatRequest): Promise<Response> {
-  return (config.fetch ?? fetch)(config.endpoint, {
-    method: 'POST',
-    signal: request.signal,
-    headers: { 'Content-Type': 'application/json', ...config.headers, ...headers },
-    body: JSON.stringify(requestBody(config.model, request)),
-  });
+// The status of a provider the page could not reach.
+const UNREACHABLE_STATUS = 502;
+
+// A call that reaches no provider, as on a network failure, fails with its code; a call the page stopped
+// keeps its abort.
+async function send(
+  config: WebSessionConfig, headers: Record<string, string>, request: ChatRequest,
+): Promise<Response> {
+  try {
+    return await (config.fetch ?? fetch)(config.endpoint, {
+      method: 'POST',
+      signal: request.signal,
+      headers: { 'Content-Type': 'application/json', ...config.headers, ...headers },
+      body: JSON.stringify(requestBody(config.model, request)),
+    });
+  } catch (failure) {
+    if (request.signal?.aborted) {
+      throw failure;
+    }
+    const message = failure instanceof Error ? failure.message : String(failure);
+    throw new WalletRequestError(
+      `${config.providerName}: ${message}`, UNREACHABLE_STATUS, undefined, 'provider_unreachable',
+    );
+  }
 }
 
 async function answered(config: WebSessionConfig, request: ChatRequest): Promise<Response> {
@@ -73,14 +94,25 @@ async function answered(config: WebSessionConfig, request: ChatRequest): Promise
   return response;
 }
 
-// A provider that fails after the stream opened sends an event with `error` in place of a chunk.
-function throwStreamError(config: WebSessionConfig, event: Record<string, unknown>): void {
+// A provider that fails after the stream opened sends an event with `error` in place of a chunk. Once text
+// arrived, the answer was cut in the middle.
+function throwStreamError(config: WebSessionConfig, event: Record<string, unknown>, started: boolean): void {
   const failure = event.error as { message?: unknown; code?: unknown } | undefined;
   if (failure) {
     const message = typeof failure.message === 'string' ? failure.message : 'the answer stopped';
-    const status = typeof failure.code === 'number' ? failure.code : 502;
-    throw new WalletRequestError(`${config.providerName}: ${message}`, status);
+    const status = typeof failure.code === 'number' ? failure.code : UNREACHABLE_STATUS;
+    const providerCode = typeof failure.code === 'string' ? failure.code : undefined;
+    const code = started ? 'answer_interrupted' : refusalCodeOf(status, providerCode);
+    throw new WalletRequestError(`${config.providerName}: ${message}`, status, undefined, code);
   }
+}
+
+// A stream that breaks on its own, too long or cut by the network, stopped the answer: in its middle once
+// text arrived, before it otherwise.
+function brokenStream(config: WebSessionConfig, failure: unknown, started: boolean): WalletRequestError {
+  const message = failure instanceof Error ? failure.message : String(failure);
+  const code = started ? 'answer_interrupted' : 'provider_unreachable';
+  return new WalletRequestError(`${config.providerName}: ${message}`, UNREACHABLE_STATUS, undefined, code);
 }
 
 async function chat(config: WebSessionConfig, request: ChatRequest): Promise<ChatResponse> {
@@ -93,13 +125,18 @@ async function chat(config: WebSessionConfig, request: ChatRequest): Promise<Cha
       request.onStart?.({ providerName: config.providerName, model: answer.model });
     }
   };
-  for await (const event of serverSentEvents(response)) {
-    throwStreamError(config, event);
-    const text = answer.add(event as Chunk);
-    if (text) {
-      start();
-      request.onText?.(text);
+  try {
+    for await (const event of serverSentEvents(response)) {
+      throwStreamError(config, event, started);
+      const text = answer.add(event as Chunk);
+      if (text) {
+        start();
+        request.onText?.(text);
+      }
     }
+  } catch (failure) {
+    throw failure instanceof WalletRequestError || request.signal?.aborted
+      ? failure : brokenStream(config, failure, started);
   }
   start();
   return answer.response();

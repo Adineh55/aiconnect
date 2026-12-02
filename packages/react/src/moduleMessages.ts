@@ -32,10 +32,6 @@ export interface ModuleMessages extends LauncherMessages {
   // Shown in place of a question or an answer the chat's guards stopped, unless the site sets its own.
   guardQuestion: string;
   guardAnswer: string;
-  // Shown when the account that answers is refused by its provider: its usage limit reached (HTTP 429) or
-  // the provider out of service (5xx). `{account}` stands for the account's name, such as ChatGPT.
-  limitReached: string;
-  providerDown: string;
   // The attachments: the attach button, the drop zone, the refusals and the chip of each file. `{size}`,
   // `{count}`, `{name}` and `{account}` stand for the size cap, a count, a file's name and the account.
   attach: string;
@@ -93,15 +89,12 @@ const enModules: ModuleMessages = {
   retry: 'Try again',
   guardQuestion: 'This chat answers questions about the site. Ask about what you are looking for here.',
   guardAnswer: 'This answer was held back because it broke the site\'s rules. Try asking another way.',
-  limitReached: '{account} has reached its usage limit for now. Try again later, or choose another account in '
-    + 'AI Wallet.',
-  providerDown: '{account} is not answering right now. Try again in a moment.',
   attach: 'Attach files',
   attachDrop: 'Drop to attach',
-  attachRefusedType: 'This type of file cannot be attached.',
+  attachRefusedType: 'This type of file cannot be attached. Choose another file.',
   attachRefusedSize: 'Too large to attach. The files of one question stay under {size}.',
   attachRefusedCount: 'One question takes {count} files at most.',
-  attachUnreadable: 'Your browser could not read {name}.',
+  attachUnreadable: 'Your browser could not read {name}. Attach it again, or choose another file.',
   attachmentRemove: 'Remove {name}',
   attachmentReading: 'Reading',
   imageUnread: 'Not read by {account}',
@@ -147,15 +140,13 @@ const frModules: ModuleMessages = {
   retry: 'Réessayer',
   guardQuestion: 'Cette conversation répond aux questions sur le site. Demandez ce que vous cherchez ici.',
   guardAnswer: 'Cette réponse a été retenue, car elle enfreignait les règles du site. Reformulez votre question.',
-  limitReached: '{account} a atteint sa limite d\'utilisation pour le moment. Réessayez plus tard, ou choisissez '
-    + 'un autre compte dans AI Wallet.',
-  providerDown: '{account} ne répond pas pour le moment. Réessayez dans un instant.',
   attach: 'Joindre des fichiers',
   attachDrop: 'Déposez pour joindre',
-  attachRefusedType: 'Ce type de fichier ne peut pas être joint.',
+  attachRefusedType: 'Ce type de fichier ne peut pas être joint. Choisissez un autre fichier.',
   attachRefusedSize: 'Fichier trop lourd. Les fichiers d\'une question restent sous {size}.',
   attachRefusedCount: 'Une question prend {count} fichiers au plus.',
-  attachUnreadable: 'Votre navigateur n\'a pas pu lire {name}.',
+  attachUnreadable: 'Votre navigateur n\'a pas pu lire {name}. Joignez-le de nouveau, ou choisissez un autre '
+    + 'fichier.',
   attachmentRemove: 'Retirer {name}',
   attachmentReading: 'Lecture',
   imageUnread: 'Non lu par {account}',
@@ -201,15 +192,12 @@ const heModules: ModuleMessages = {
   retry: 'ניסיון נוסף',
   guardQuestion: 'הצ׳אט הזה עונה על שאלות על האתר. שאלו על מה שאתם מחפשים כאן.',
   guardAnswer: 'התשובה הזו נעצרה כי היא חרגה מהכללים של האתר. נסו לשאול אחרת.',
-  limitReached: '{account} הגיע למגבלת השימוש שלו כרגע. נסו שוב מאוחר יותר, או בחרו חשבון אחר '
-    + 'בתוך AI Wallet.',
-  providerDown: '{account} לא עונה כרגע. נסו שוב בעוד רגע.',
   attach: 'צירוף קבצים',
   attachDrop: 'שחררו כדי לצרף',
-  attachRefusedType: 'לא ניתן לצרף קובץ מסוג זה.',
+  attachRefusedType: 'לא ניתן לצרף קובץ מסוג זה. בחרו קובץ אחר.',
   attachRefusedSize: 'הקובץ גדול מדי. אפשר לצרף עד {size} לכל שאלה.',
   attachRefusedCount: 'אפשר לצרף עד {count} קבצים לכל שאלה.',
-  attachUnreadable: 'הדפדפן לא הצליח לקרוא את {name}.',
+  attachUnreadable: 'הדפדפן לא הצליח לקרוא את {name}. צרפו אותו שוב, או בחרו קובץ אחר.',
   attachmentRemove: 'הסרת {name}',
   attachmentReading: 'קורא',
   imageUnread: '{account} לא קורא תמונות',
@@ -255,15 +243,12 @@ const arModules: ModuleMessages = {
   retry: 'إعادة المحاولة',
   guardQuestion: 'تجيب هذه المحادثة عن أسئلة حول الموقع. اسأل عمّا تبحث عنه هنا.',
   guardAnswer: 'حُجبت هذه الإجابة لأنها خالفت قواعد الموقع. جرّب صياغة سؤالك بطريقة أخرى.',
-  limitReached: '{account} بلغ حد الاستخدام في الوقت الحالي. حاول مرة أخرى لاحقًا، أو اختر حسابًا آخر في '
-    + 'AI Wallet.',
-  providerDown: '{account} لا يجيب الآن. حاول مرة أخرى بعد قليل.',
   attach: 'إرفاق ملفات',
   attachDrop: 'أفلت الملف لإرفاقه',
-  attachRefusedType: 'لا يمكن إرفاق هذا النوع من الملفات.',
+  attachRefusedType: 'لا يمكن إرفاق هذا النوع من الملفات. اختر ملفًا آخر.',
   attachRefusedSize: 'الملف كبير جدًا. يمكنك إرفاق {size} كحد أقصى لكل سؤال.',
   attachRefusedCount: 'يمكنك إرفاق {count} ملفات كحد أقصى لكل سؤال.',
-  attachUnreadable: 'تعذّر على متصفحك قراءة {name}.',
+  attachUnreadable: 'تعذّر على متصفحك قراءة {name}. أرفقه مرة أخرى، أو اختر ملفًا آخر.',
   attachmentRemove: 'إزالة {name}',
   attachmentReading: 'جارٍ القراءة',
   imageUnread: '{account} لا يقرأ الصور',
@@ -309,14 +294,12 @@ const zhModules: ModuleMessages = {
   retry: '重试',
   guardQuestion: '这个对话回答有关本网站的问题。请询问你在这里要找的内容。',
   guardAnswer: '这个回答因违反网站规则而被拦下。请换一种方式提问。',
-  limitReached: '{account} 暂时已达到使用上限。请稍后再试，或在 AI Wallet 中选择其他账户。',
-  providerDown: '{account} 现在没有响应。请稍后再试。',
   attach: '添加文件',
   attachDrop: '松开即可添加',
-  attachRefusedType: '无法添加此类型的文件。',
+  attachRefusedType: '无法添加此类型的文件。请选择其他文件。',
   attachRefusedSize: '文件太大。每个问题的文件总计不超过 {size}。',
   attachRefusedCount: '每个问题最多添加 {count} 个文件。',
-  attachUnreadable: '浏览器无法读取 {name}。',
+  attachUnreadable: '浏览器无法读取 {name}。请重新添加，或选择其他文件。',
   attachmentRemove: '移除 {name}',
   attachmentReading: '读取中',
   imageUnread: '{account} 无法读取图片',

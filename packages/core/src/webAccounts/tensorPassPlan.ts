@@ -3,6 +3,7 @@
 // gateway's billing page where the visitor subscribes. The web token opens a first subscription only, so
 // the page can read and offer the plans without reaching the visitor's billing.
 
+import { refusalCodeOf } from '../failures.ts';
 import { WalletRequestError } from '../walletProvider.ts';
 import type { HttpFetch } from './openAiCompatibleSession.ts';
 import { jsonOf, replyMessage, WEB_ACCOUNT_NAMES } from './webAccount.ts';
@@ -48,7 +49,7 @@ async function answerOf(response: Response): Promise<Record<string, unknown>> {
   if (!response.ok) {
     const code = (body.error as { code?: unknown } | undefined)?.code;
     throw new WalletRequestError(`${NAME}: ${replyMessage(body, `the plan answered ${response.status}`)}`,
-      response.status, undefined, typeof code === 'string' ? code : undefined);
+      response.status, undefined, refusalCodeOf(response.status, typeof code === 'string' ? code : undefined));
   }
   return body;
 }
@@ -67,7 +68,7 @@ export function planAccess({ gateway, send, bearer }: PlanAccessConfig): PlanAcc
       });
       const { url } = await answerOf(response);
       if (typeof url !== 'string') {
-        throw new WalletRequestError(`${NAME}: the plan sent no billing page`, 502);
+        throw new WalletRequestError(`${NAME}: the plan sent no billing page`, 502, undefined, 'provider_down');
       }
       return url;
     },

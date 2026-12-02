@@ -6,7 +6,8 @@ import type { WalletRefusal } from '@tensorpass/aiconnect';
 // The step after a connection that did not go through: what happened and the action that continues.
 export interface RefusalStep {
   title: string;
-  // Empty for `failed`, whose text is the wallet's own message.
+  // Empty for `failed`, whose text is the failure's own line (failures/failureMessages.ts). `{wallet}` names
+  // the wallet the visitor uses.
   text: string;
   action: string;
 }
@@ -110,20 +111,20 @@ const en: PickerMessages = {
   refusals: {
     declined: {
       title: 'You declined this site',
-      text: 'To use your AI here, connect again and approve the site in AI Wallet.',
+      text: 'To use your AI here, connect again and approve the site in {wallet}.',
       action: 'Connect again',
     },
     closed: {
-      title: 'AI Wallet\'s window was closed',
+      title: '{wallet}\'s window was closed',
       text: 'Open it again to finish connecting this site.',
-      action: 'Open AI Wallet',
+      action: 'Open {wallet}',
     },
     interrupted: {
-      title: 'AI Wallet stopped before the end',
+      title: '{wallet} stopped before the end',
       text: 'Open it again to finish connecting this site.',
-      action: 'Open AI Wallet',
+      action: 'Open {wallet}',
     },
-    failed: { title: 'AI Wallet could not connect', text: '', action: 'Try again' },
+    failed: { title: '{wallet} could not connect', text: '', action: 'Try again' },
   },
 };
 
@@ -173,20 +174,20 @@ const fr: PickerMessages = {
   refusals: {
     declined: {
       title: 'Vous avez refusé ce site',
-      text: 'Pour utiliser votre IA ici, connectez à nouveau et approuvez le site dans AI Wallet.',
+      text: 'Pour utiliser votre IA ici, connectez à nouveau et approuvez le site dans {wallet}.',
       action: 'Connecter à nouveau',
     },
     closed: {
-      title: 'La fenêtre d\'AI Wallet a été fermée',
+      title: 'La fenêtre de {wallet} a été fermée',
       text: 'Rouvrez-la pour finir de connecter ce site.',
-      action: 'Ouvrir AI Wallet',
+      action: 'Ouvrir {wallet}',
     },
     interrupted: {
-      title: 'AI Wallet s\'est arrêté avant la fin',
+      title: '{wallet} s\'est arrêté avant la fin',
       text: 'Rouvrez-le pour finir de connecter ce site.',
-      action: 'Ouvrir AI Wallet',
+      action: 'Ouvrir {wallet}',
     },
-    failed: { title: 'AI Wallet n\'a pas pu se connecter', text: '', action: 'Réessayer' },
+    failed: { title: '{wallet} n\'a pas pu se connecter', text: '', action: 'Réessayer' },
   },
 };
 
@@ -234,20 +235,20 @@ const he: PickerMessages = {
   refusals: {
     declined: {
       title: 'דחיתם את האתר הזה',
-      text: 'כדי להשתמש כאן בבינה המלאכותית שלכם, התחברו שוב ואשרו את האתר ב AI Wallet.',
+      text: 'כדי להשתמש כאן בבינה המלאכותית שלכם, התחברו שוב ואשרו את האתר ב {wallet}.',
       action: 'התחברות מחדש',
     },
     closed: {
-      title: 'החלון של AI Wallet נסגר',
+      title: 'החלון של {wallet} נסגר',
       text: 'פתחו אותו שוב כדי לסיים לחבר את האתר.',
-      action: 'פתיחת AI Wallet',
+      action: 'פתיחת {wallet}',
     },
     interrupted: {
-      title: 'AI Wallet נעצר לפני הסוף',
+      title: '{wallet} נעצר לפני הסוף',
       text: 'פתחו אותו שוב כדי לסיים לחבר את האתר.',
-      action: 'פתיחת AI Wallet',
+      action: 'פתיחת {wallet}',
     },
-    failed: { title: 'AI Wallet לא הצליח להתחבר', text: '', action: 'ניסיון נוסף' },
+    failed: { title: '{wallet} לא הצליח להתחבר', text: '', action: 'ניסיון נוסף' },
   },
 };
 
@@ -296,20 +297,20 @@ const ar: PickerMessages = {
   refusals: {
     declined: {
       title: 'لقد رفضت هذا الموقع',
-      text: 'لاستخدام الذكاء الاصطناعي الخاص بك هنا، أعد الربط ووافق على الموقع في AI Wallet.',
+      text: 'لاستخدام الذكاء الاصطناعي الخاص بك هنا، أعد الربط ووافق على الموقع في {wallet}.',
       action: 'إعادة الربط',
     },
     closed: {
-      title: 'أُغلقت نافذة AI Wallet',
+      title: 'أُغلقت نافذة {wallet}',
       text: 'افتحها مرة أخرى لإكمال ربط هذا الموقع.',
-      action: 'فتح AI Wallet',
+      action: 'فتح {wallet}',
     },
     interrupted: {
-      title: 'توقف AI Wallet قبل النهاية',
+      title: 'توقف {wallet} قبل النهاية',
       text: 'افتحه مرة أخرى لإكمال ربط هذا الموقع.',
-      action: 'فتح AI Wallet',
+      action: 'فتح {wallet}',
     },
-    failed: { title: 'تعذّر على AI Wallet الاتصال', text: '', action: 'إعادة المحاولة' },
+    failed: { title: 'تعذّر على {wallet} الاتصال', text: '', action: 'إعادة المحاولة' },
   },
 };
 
@@ -356,20 +357,20 @@ const zh: PickerMessages = {
   refusals: {
     declined: {
       title: '你拒绝了这个网站',
-      text: '要在这里使用你的 AI，请重新连接，并在 AI Wallet 中批准这个网站。',
+      text: '要在这里使用你的 AI，请重新连接，并在 {wallet} 中批准这个网站。',
       action: '重新连接',
     },
     closed: {
-      title: 'AI Wallet 的窗口已关闭',
+      title: '{wallet} 的窗口已关闭',
       text: '再次打开它，完成连接这个网站。',
-      action: '打开 AI Wallet',
+      action: '打开 {wallet}',
     },
     interrupted: {
-      title: 'AI Wallet 在完成前停止了',
+      title: '{wallet} 在完成前停止了',
       text: '再次打开它，完成连接这个网站。',
-      action: '打开 AI Wallet',
+      action: '打开 {wallet}',
     },
-    failed: { title: 'AI Wallet 无法连接', text: '', action: '重试' },
+    failed: { title: '{wallet} 无法连接', text: '', action: '重试' },
   },
 };
 

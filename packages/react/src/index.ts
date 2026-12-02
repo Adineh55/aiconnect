@@ -7,9 +7,9 @@ export type { AskedQuestion, ChatTurn, ToolActivity, UseAiChatOptions } from './
 export type { AttachmentPolicy, PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 export { builtInLauncherMessages } from './launcher.ts';
 export type { LauncherLocale, LauncherMessages } from './launcher.ts';
-export { builtInMessages, builtInModuleMessages } from './messages.ts';
+export { builtInFailureMessages, builtInMessages, builtInModuleMessages, failureText } from './messages.ts';
 export type {
-  AndroidMessages, Locale, ModuleMessages, PhoneMessages, PickerMessages, RefusalStep,
+  AndroidMessages, FailureContext, FailureMessages, Locale, ModuleMessages, PhoneMessages, PickerMessages, RefusalStep,
 } from './messages.ts';
 export { builtInWebMessages } from './webAccountMessages.ts';
 export type { WebAccountMessages } from './webAccountMessages.ts';

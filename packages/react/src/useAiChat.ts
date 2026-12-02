@@ -8,16 +8,16 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { createChatGuard, GuardStop, runConversation } from '@tensorpass/aiconnect';
+import { createChatGuard, failureCodeOf, GuardStop, runConversation } from '@tensorpass/aiconnect';
 import type {
-  ChatGuard, ChatMessage, ConnectionState, ContentPart, ConversationHooks, GuardPolicy, ProviderSession, ToolCall,
-  ToolSource,
+  AiConnect, ChatGuard, ChatMessage, ConnectionState, ContentPart, ConversationHooks, GuardPolicy, ProviderSession,
+  ToolCall, ToolSource, WalletFailureCode,
 } from '@tensorpass/aiconnect';
 import { partsForModel, UNKNOWN_READS } from '@tensorpass/aiconnect/attachments';
 import type { PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import { useAiConnect } from './AiConnectProvider.tsx';
-import { failedAnswerText } from './messages.ts';
-import type { ModuleMessages } from './messages.ts';
+import { failureText } from './messages.ts';
+import type { FailureMessages, ModuleMessages } from './messages.ts';
 import { appendAnswer } from './answerSteps.ts';
 import { withinRequestBudget } from './transcriptBudget.ts';
 
@@ -128,22 +128,21 @@ function showStop(stop: GuardStop, run: QuestionRun, copy: ModuleMessages) {
   }
 }
 
-// An answer that failed: its words, and the code the provider gave its refusal, such as `plan_inactive`
-// for a TensorPass account without a plan, by which the module offers what fits.
+// An answer that failed: its words, and its code (failures.ts of the core), by which the module offers what
+// fits, such as the plans for a TensorPass account signed in on the page that has none.
 export interface AnswerFailure {
   text: string;
-  code: string | null;
+  code: WalletFailureCode | null;
 }
 
-// A web account's 429 keeps the provider's own message, such as the gateway's limit of requests from one
-// site, since the module's words for a 429 send the visitor to another account in the wallet.
+// The words of a failed answer, from its code. An account signed in on the page answers with no wallet.
 function answerFailure(reason: unknown, connection: Extract<ConnectionState, { status: 'connected' }>,
-  copy: ModuleMessages): AnswerFailure {
-  const { status, code } = (reason ?? {}) as { status?: unknown; code?: unknown };
-  const text = connection.account && status === 429 && reason instanceof Error
-    ? reason.message
-    : failedAnswerText(reason, connection.providerName, copy);
-  return { text, code: typeof code === 'string' ? code : null };
+  failures: SendContext['failures']): AnswerFailure {
+  const host = connection.account ? null : failures.client.walletHost;
+  return {
+    text: failureText(reason, { account: connection.providerName, host, messages: failures.messages }),
+    code: failureCodeOf(reason),
+  };
 }
 
 // What a question's run needs from the hook besides the question.
@@ -157,6 +156,7 @@ interface SendContext {
   setFailure: Dispatch<SetStateAction<AnswerFailure | null>>;
   setBusy: Dispatch<SetStateAction<boolean>>;
   copy: ModuleMessages;
+  failures: { client: AiConnect; messages: FailureMessages };
 }
 
 // The visitor's message: the text, then the attachments as the account that answers reads them.
@@ -174,7 +174,7 @@ async function askedMessage(question: AskedQuestion, context: SendContext): Prom
 
 // Sends one question and writes its outcome: the answer, the guard's safe answer, or the failure.
 async function sendQuestion(question: AskedQuestion, context: SendContext): Promise<void> {
-  const { connection, guard, tools, transcript, abort, setTurns, setFailure, setBusy, copy } = context;
+  const { connection, guard, tools, transcript, abort, setTurns, setFailure, setBusy, copy, failures } = context;
   const controller = new AbortController();
   abort.current = controller;
   setBusy(true);
@@ -192,7 +192,7 @@ async function sendQuestion(question: AskedQuestion, context: SendContext): Prom
       showStop(reason, run, copy);
     } else if (!controller.signal.aborted) {
       // An answer the site stopped itself ends without an error.
-      setFailure(answerFailure(reason, connection, copy));
+      setFailure(answerFailure(reason, connection, failures));
     }
   } finally {
     // A question sent after a stop has taken over; its own end clears `busy`.
@@ -203,7 +203,7 @@ async function sendQuestion(question: AskedQuestion, context: SendContext): Prom
 }
 
 export function useAiChat({ system, tools, guards }: UseAiChatOptions) {
-  const { client, state, moduleMessages } = useAiConnect();
+  const { client, state, moduleMessages, failureMessages } = useAiConnect();
   const transcript = useRef<ChatMessage[]>([{ role: 'system', content: system }]);
   const abort = useRef<AbortController | null>(null);
   // The conversation's guard: created at its first question and kept until `reset`, in a ref for the
@@ -226,8 +226,8 @@ export function useAiChat({ system, tools, guards }: UseAiChatOptions) {
     activeGuard.current ??= createChatGuard(guards);
     setGuard(activeGuard.current);
     await sendQuestion({ ...asked, text }, { connection, guard: activeGuard.current, tools, transcript, abort,
-      setTurns, setFailure, setBusy, copy: moduleMessages });
-  }, [client, tools, guards, moduleMessages]);
+      setTurns, setFailure, setBusy, copy: moduleMessages, failures: { client, messages: failureMessages } });
+  }, [client, tools, guards, moduleMessages, failureMessages]);
 
   const stop = useCallback(() => abort.current?.abort(), []);
 

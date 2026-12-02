@@ -12,6 +12,7 @@
 
 import type { ConnectionState } from './connectionState.ts';
 import type { Dictation } from './dictation.ts';
+import { failureCodeOf } from './failures.ts';
 import type { ChatRequest, ChatResponse, ProviderSession, WalletLink } from './types.ts';
 import { findWallet, presentWallet, walletHostOf, WalletRequestError } from './walletProvider.ts';
 import type { ChatEvent, WalletChatParams, WalletHost, WalletProvider, WalletRefusal } from './walletProvider.ts';
@@ -60,14 +61,16 @@ function errorMessage(error: unknown): string {
 
 const REFUSALS = new Set<unknown>(['declined', 'closed', 'interrupted'] satisfies WalletRefusal[]);
 
-// The error state of a connection that did not go through, with the reason the wallet gave. The
-// error comes from the wallet's own copy of `WalletRequestError`, so its reason is read as a field.
+// The error state of a connection that did not go through, with the reason and the code the wallet gave.
+// The error comes from the wallet's own copy of `WalletRequestError`, so both are read as fields.
 function connectError(error: unknown): ConnectionState {
   const reason = (error as { reason?: unknown } | null)?.reason;
+  const code = failureCodeOf(error);
   return {
     status: 'error',
     message: errorMessage(error),
     ...(REFUSALS.has(reason) ? { reason: reason as WalletRefusal } : {}),
+    ...(code ? { code } : {}),
   };
 }
 
@@ -239,7 +242,10 @@ export class AiConnect {
     if (state.status === 'connected') {
       return state.session;
     }
-    throw new WalletRequestError(state.status === 'error' ? state.message : NOT_CONNECTED[state.status], 401);
+    if (state.status === 'error') {
+      throw new WalletRequestError(state.message, 401, state.reason, state.code ?? 'site_not_connected');
+    }
+    throw new WalletRequestError(NOT_CONNECTED[state.status], 401, undefined, 'site_not_connected');
   }
 
   private settled(): Promise<ConnectionState> {

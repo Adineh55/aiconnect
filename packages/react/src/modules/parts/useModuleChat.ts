@@ -5,6 +5,7 @@
 // web account starts the conversation again from the connection step.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { WalletRequestError } from '@tensorpass/aiconnect';
 import type { ConnectionState, GuardPolicy, ToolSource } from '@tensorpass/aiconnect';
 import { useAiConnect } from '../../AiConnectProvider.tsx';
 import { useAiChat } from '../../useAiChat.ts';
@@ -20,6 +21,9 @@ export interface ModuleChatOptions {
 // The states in which the connection is still settling on its own, without the visitor.
 const SETTLING = new Set<ConnectionState['status']>(['checking', 'connecting']);
 
+// The status of a question whose site's tools could not be loaded.
+const TOOLS_FAILED_STATUS = 502;
+
 // The site's MCP tools, loaded and connected on the first question: a page whose visitor asks
 // nothing never downloads the MCP client and its schema library. The module also renders on the
 // server, where a relative address has no page to resolve against. A failed load is forgotten, so the
@@ -34,9 +38,23 @@ function mcpTools(url: string): ToolSource {
     return source;
   };
   return {
-    listTools: async () => (await connected()).listTools(),
+    listTools: async () => {
+      try {
+        return await (await connected()).listTools();
+      } catch (error) {
+        throw toolsFailed(error);
+      }
+    },
     callTool: async (name, args) => (await connected()).callTool(name, args),
   };
+}
+
+// Tools that cannot be loaded stop the question with their code, which the module words for the visitor; their
+// own message stays for the site's developer. A tool that fails once called answers the model, which says so.
+function toolsFailed(error: unknown): WalletRequestError {
+  const message = error instanceof Error ? error.message : String(error);
+  return new WalletRequestError(`The site's MCP tools failed: ${message}`, TOOLS_FAILED_STATUS, undefined,
+    'site_tools_failed');
 }
 
 // The states in which asking a question asks the wallet to connect.

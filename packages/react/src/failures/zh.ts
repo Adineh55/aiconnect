@@ -1,0 +1,52 @@
+// 每种失败的中文说法（failureMessages.ts）。
+
+import type { FailureMessages } from './failureMessages.ts';
+
+export const zhFailures: FailureMessages = {
+  codes: {
+    plan_inactive: '你的 TensorPass 套餐未生效。请在 {wallet} 中选择一个套餐以继续使用。',
+    plan_budget_spent: '你的 TensorPass 套餐本月额度已用完。请在 {wallet} 中升级到更大的套餐，或等到下个月。',
+    plan_level_not_included: '你的 TensorPass 套餐不包含这个智能等级。请在 {wallet} 中选择其他等级，或升级到更大的套餐。',
+    account_signed_out: '{account} 已将你退出登录。请在 {wallet} 中重新登录 {account}，然后再试一次。',
+    account_no_credit: '你的 {account} 账户已没有余额。请在 {account} 充值，或在 {wallet} 中选择其他账户。',
+    account_limit: '{account} 暂时已达到使用上限。请稍后再试，或在 {wallet} 中选择其他账户。',
+    conversation_too_long: '这段对话超出了 {account} 能读取的长度。请开始新的对话，或少发送一些文件。',
+    provider_down: '{account} 现在没有响应。请稍后再试。',
+    provider_unreachable: '无法连接 {account}。请检查网络连接，然后再试一次。',
+    provider_refused: '{account} 无法回答这个问题。请再试一次，或在 {wallet} 中选择其他账户。',
+    answer_interrupted: '回答在结束前中断了。请再问一次以获得完整回答。',
+    site_busy: '这个网站同时提出的问题太多。请稍等片刻，然后再试一次。',
+    site_daily_limit: '这个网站今天可用的 AI 已经用完。请在 {wallet} 的设置中提高它的每日上限，或明天再试。',
+    site_dictation_limit: '这个网站今天的听写分钟数已经用完。请输入你的问题，或在 {wallet} 的设置中提高上限。',
+    wallet_locked: '{wallet} 已锁定。请解锁后再试一次。',
+    wallet_not_set_up: '{wallet} 还没有设置。请打开 {wallet} 完成设置，然后再试一次。',
+    no_account: '{wallet} 中还没有 AI 账户。请在 {wallet} 中添加一个，然后再试一次。',
+    account_removed: '正在回答的账户已从 {wallet} 中移除。请再问一次，由其他账户回答。',
+    site_not_connected: '这个网站还没有连接你的 AI。请先连接，然后再试一次。',
+    approval_needed: '{wallet} 需要你批准这个网站。请点击“连接你的 AI”进行批准。',
+    site_declined: '你在 {wallet} 中拒绝了这个网站。请重新连接以批准它。',
+    wallet_window_closed: '{wallet} 的窗口在完成前关闭了。请重新连接以完成。',
+    wallet_stopped: '{wallet} 在完成前停止了。请再试一次。',
+    answer_stopped: '回答已在 {wallet} 中停止。准备好后请再问一次。',
+    wallet_updated: '{wallet} 已更新。请重新加载此页面以继续使用。',
+    wallet_error: '{wallet} 无法回答。请稍后再试。',
+    dictation_unavailable: '{account} 不支持听写。请输入你的问题，或在 {wallet} 中选择支持听写的账户。',
+    site_tools_failed: '这个网站的工具没有响应。请稍后再试。',
+  },
+  local: {
+    approval_needed: 'TensorPass 需要你批准这个网站。请点按 TensorPass 的通知进行批准。',
+    wallet_window_closed: 'TensorPass 在完成前关闭了。请再次点按“使用 TensorPass”以完成。',
+    wallet_stopped: 'TensorPass 已在这部手机上关闭。请打开 TensorPass，然后再试一次。',
+  },
+  web: {
+    plan_inactive: '你的 TensorPass 套餐未生效。请选择一个套餐以继续使用。',
+    plan_budget_spent: '你的 TensorPass 套餐本月额度已用完。请升级到更大的套餐，或等到下个月。',
+    plan_level_not_included: '你的 TensorPass 套餐不包含这个智能等级。请升级到更大的套餐以使用它。',
+    account_signed_out: '{account} 已将你退出登录。请重新连接你的 AI 以登录。',
+    account_no_credit: '你的 {account} 账户已没有余额。请在 {account} 充值，或连接其他账户。',
+    account_limit: '{account} 暂时已达到使用上限。请稍后再试。',
+    provider_refused: '{account} 无法回答这个问题。请稍后再试。',
+    dictation_unavailable: '{account} 不支持听写。请改为输入你的问题。',
+  },
+  generic: '出了点问题。请稍后再试。',
+};

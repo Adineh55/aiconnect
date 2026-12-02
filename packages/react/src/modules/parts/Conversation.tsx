@@ -34,7 +34,8 @@ export interface TurnBodyProps {
   attachments: PreparedAttachment[];
 }
 
-// The plan gateway's refusal of a TensorPass account without a subscription.
+// The refusal of a TensorPass plan without a subscription. Signed in on the page, the account's plans show in
+// the chat; through a wallet, the failure's line sends the visitor to choose a plan in the wallet.
 const PLAN_INACTIVE = 'plan_inactive';
 
 // How close to the bottom, in pixels, the visitor counts as following the answer.
@@ -144,7 +145,8 @@ export interface ConversationProps extends TurnView {
 }
 
 export function Conversation({ chat, intro, suggestions, ...view }: ConversationProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages, state } = useAiConnect();
+  const offersPlans = chat.refusal === PLAN_INACTIVE && state.status === 'connected' && state.account === 'tensorpass';
   const logRef = useRef<HTMLDivElement>(null);
   const onScroll = useFollowAnswer(logRef, chat);
   const attachments = useMemo(() => attachmentsSoFar(chat.turns), [chat.turns]);
@@ -174,8 +176,8 @@ export function Conversation({ chat, intro, suggestions, ...view }: Conversation
           </li>
         ) : null}
       </ol>
-      {chat.refusal === PLAN_INACTIVE ? <PlanOffer onActive={chat.retry} /> : null}
-      {chat.error && chat.refusal !== PLAN_INACTIVE ? (
+      {offersPlans ? <PlanOffer onActive={chat.retry} /> : null}
+      {chat.error && !offersPlans ? (
         <div className="aic-error" role="alert">
           <p>{chat.error}</p>
           <button type="button" className="aic-text-button" onClick={chat.retry}>{moduleMessages.retry}</button>

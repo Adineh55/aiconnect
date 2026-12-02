@@ -5,6 +5,7 @@
 // answers, then its text, before its result; a dictation streams its words. When the socket closes, each
 // request still waiting is answered as the wallet's bridge answers it when the wallet stops.
 
+import { isFailureCode } from '../failures.ts';
 import { WalletRequestError } from '../walletProvider.ts';
 import type { ChatEvent, WalletProvider, WalletRefusal } from '../walletProvider.ts';
 import type { DictationEvent, DictationRequest, DictationSession } from '../dictation.ts';
@@ -16,7 +17,7 @@ type RequestEvent = ChatEvent | DictationEvent;
 // What the app's bridge sends about a request: streamed events, then its result or its error.
 type PageEvent =
   | { id: string; kind: 'result'; result: unknown }
-  | { id: string; kind: 'error'; message: string; status: number; reason?: WalletRefusal }
+  | { id: string; kind: 'error'; message: string; status: number; reason?: WalletRefusal; code?: string }
   | ({ id: string } & ChatEvent)
   | ({ id: string } & Exclude<DictationEvent, { kind: 'error' }>);
 
@@ -39,7 +40,7 @@ const APP_STOPPED = 'TensorPass stopped before the end';
 const APP_STOPPED_STATUS = 503;
 const STREAMED = new Set<string>(['start', 'text', 'partial', 'final']);
 
-const stopped = () => new WalletRequestError(APP_STOPPED, APP_STOPPED_STATUS, 'interrupted');
+const stopped = () => new WalletRequestError(APP_STOPPED, APP_STOPPED_STATUS, 'interrupted', 'wallet_stopped');
 
 // The socket the wallet writes to. A request opens one when none is open; what follows a request goes on the
 // open socket alone, since a closed socket already ended the request.
@@ -106,7 +107,8 @@ export class LocalWallet {
     if (reply.kind === 'result') {
       entry.resolve(reply.result);
     } else if (reply.kind === 'error') {
-      entry.reject(new WalletRequestError(reply.message, reply.status, reply.reason));
+      const code = isFailureCode(reply.code) ? reply.code : undefined;
+      entry.reject(new WalletRequestError(reply.message, reply.status, reply.reason, code));
     }
   }
 

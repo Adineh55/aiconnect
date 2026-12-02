@@ -43,12 +43,16 @@ async function postForm(endpoint: TokenEndpoint, path: string, fields: Record<st
   });
 }
 
+const SERVER_ERROR = 500;
+
 async function tokensOf(response: Response): Promise<TensorPassCredential> {
   const body = await jsonOf(response);
   const { access_token: accessToken, refresh_token: refreshToken, expires_in: expiresIn } = body;
   if (!response.ok || typeof accessToken !== 'string' || typeof refreshToken !== 'string') {
+    // A sign in the gateway refuses has ended: the visitor signs in again. A gateway that fails is down.
+    const code = response.status >= SERVER_ERROR ? 'provider_down' : 'account_signed_out';
     throw new WalletRequestError(`${NAME}: ${replyMessage(body, `the sign in answered ${response.status}`)}`,
-      response.status);
+      response.status, undefined, code);
   }
   const seconds = typeof expiresIn === 'number' ? expiresIn : 0;
   return { account: 'tensorpass', accessToken, refreshToken, expiresAt: Date.now() + seconds * 1000 };

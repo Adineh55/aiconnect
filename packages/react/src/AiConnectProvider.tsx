@@ -5,8 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import type { ReactNode } from 'react';
 import type { AiConnect, ConnectionState } from '@tensorpass/aiconnect';
 import { ConnectModal } from './ConnectModal.tsx';
-import { builtInMessages, builtInModuleMessages } from './messages.ts';
-import type { Locale, ModuleMessages, PickerMessages } from './messages.ts';
+import { builtInFailureMessages, builtInMessages, builtInModuleMessages } from './messages.ts';
+import type { FailureMessages, Locale, ModuleMessages, PickerMessages } from './messages.ts';
 import { builtInWebMessages } from './webAccountMessages.ts';
 import type { WebAccountMessages } from './webAccountMessages.ts';
 
@@ -18,6 +18,7 @@ interface AiConnectContextValue {
   messages: PickerMessages;
   moduleMessages: ModuleMessages;
   webMessages: WebAccountMessages;
+  failureMessages: FailureMessages;
   isPickerOpen: boolean;
   openPicker: () => void;
   closePicker: () => void;
@@ -35,11 +36,13 @@ export interface AiConnectProviderProps {
   messages?: PickerMessages;
   moduleMessages?: ModuleMessages;
   webMessages?: WebAccountMessages;
+  // The words of each failure, in place of the built in ones of the page's language.
+  failureMessages?: FailureMessages;
   children: ReactNode;
 }
 
 export function AiConnectProvider(props: AiConnectProviderProps) {
-  const { client, locale = 'en', messages, moduleMessages, webMessages, children } = props;
+  const { client, locale = 'en', messages, moduleMessages, webMessages, failureMessages, children } = props;
   const state = useSyncExternalStore(
     (listener) => client.subscribe(listener),
     () => client.state,
@@ -63,10 +66,12 @@ export function AiConnectProvider(props: AiConnectProviderProps) {
     messages: messages ?? builtInMessages[locale],
     moduleMessages: moduleMessages ?? builtInModuleMessages[locale],
     webMessages: webMessages ?? builtInWebMessages[locale],
+    failureMessages: failureMessages ?? builtInFailureMessages[locale],
     isPickerOpen,
     openPicker,
     closePicker,
-  }), [client, state, messages, moduleMessages, webMessages, locale, isPickerOpen, openPicker, closePicker]);
+  }), [client, state, messages, moduleMessages, webMessages, failureMessages, locale, isPickerOpen, openPicker,
+    closePicker]);
 
   return (
     <AiConnectContext.Provider value={value}>

@@ -1,0 +1,129 @@
+// The failures a site words for the visitor, each named by a code. The wallet sets the code on every failure it
+// sends a page, and the SDK sets it on the failures of a web account, so a site's interface tells the visitor in
+// their own language what happened and what to do, whichever wallet or account answered. The HTTP status of a
+// failure stays as it was, for sites that read it. A wallet older than the codes sends none; its failures are
+// read from their reason and their status, as far as those say.
+
+export const WALLET_FAILURE_CODES = [
+  // TensorPass's plan, as its gateway refuses: no active subscription, the month's budget spent, or a level of
+  // intelligence the plan does not include.
+  'plan_inactive',
+  'plan_budget_spent',
+  'plan_level_not_included',
+  // The account that answers: its sign in was refused, it has no credit left, it reached its provider's limit
+  // for now, or the conversation is longer than its model reads.
+  'account_signed_out',
+  'account_no_credit',
+  'account_limit',
+  'conversation_too_long',
+  // The account's provider: it fails, cannot be reached, refused the request for another reason, or stopped
+  // in the middle of the answer.
+  'provider_down',
+  'provider_unreachable',
+  'provider_refused',
+  'answer_interrupted',
+  // The room the wallet gives each site: chats running at once and asked in a minute, the tokens of a day,
+  // the minutes of dictation of a day.
+  'site_busy',
+  'site_daily_limit',
+  'site_dictation_limit',
+  // The wallet itself.
+  'wallet_locked',
+  'wallet_not_set_up',
+  'no_account',
+  'account_removed',
+  'site_not_connected',
+  'approval_needed',
+  'site_declined',
+  'wallet_window_closed',
+  'wallet_stopped',
+  'answer_stopped',
+  'wallet_updated',
+  'wallet_error',
+  'dictation_unavailable',
+  // The site's own tools, which the SDK loads and calls.
+  'site_tools_failed',
+] as const;
+
+export type WalletFailureCode = (typeof WALLET_FAILURE_CODES)[number];
+
+const CODES = new Set<unknown>(WALLET_FAILURE_CODES);
+
+/** Whether a value read from a wallet's message is one of the codes. */
+export function isFailureCode(value: unknown): value is WalletFailureCode {
+  return CODES.has(value);
+}
+
+// The refusals an older wallet gives a connection, and the code each one has now.
+const REFUSAL_CODES: Record<string, WalletFailureCode> = {
+  declined: 'site_declined',
+  closed: 'wallet_window_closed',
+  interrupted: 'wallet_stopped',
+};
+
+// The status an older wallet sends a page it was updated under.
+const WALLET_UPDATED_STATUS = 410;
+const TOO_MANY_REQUESTS = 429;
+const SERVER_ERROR = 500;
+
+/** The code of a failure, read from its own code, or from the reason and status of an older wallet's. */
+export function failureCodeOf(error: unknown): WalletFailureCode | null {
+  const { code, reason, status } = (error ?? {}) as { code?: unknown; reason?: unknown; status?: unknown };
+  if (isFailureCode(code)) {
+    return code;
+  }
+  if (typeof reason === 'string' && reason in REFUSAL_CODES) {
+    return REFUSAL_CODES[reason];
+  }
+  if (status === WALLET_UPDATED_STATUS) {
+    return 'wallet_updated';
+  }
+  if (status === TOO_MANY_REQUESTS) {
+    return 'account_limit';
+  }
+  return typeof status === 'number' && status >= SERVER_ERROR ? 'provider_down' : null;
+}
+
+// The codes the plan gateway and the providers give their refusals that name a failure more precisely than
+// its status.
+const PROVIDER_CODES: Record<string, WalletFailureCode> = {
+  plan_inactive: 'plan_inactive',
+  plan_budget_spent: 'plan_budget_spent',
+  plan_level_not_included: 'plan_level_not_included',
+  plan_token_invalid: 'account_signed_out',
+  plan_session_ended: 'account_signed_out',
+  plan_rate_limited: 'account_limit',
+  plan_site_rate_limited: 'site_busy',
+  plan_service_unavailable: 'provider_down',
+  insufficient_quota: 'account_no_credit',
+  context_length_exceeded: 'conversation_too_long',
+};
+
+const PAYMENT_REQUIRED = 402;
+const TOO_LARGE = 413;
+
+/**
+ * The code of an account's refusal, from the code its provider gave it and its HTTP status; without a status,
+ * the provider could not be reached.
+ */
+export function refusalCodeOf(status: number | undefined, providerCode?: string): WalletFailureCode {
+  if (providerCode !== undefined && Object.hasOwn(PROVIDER_CODES, providerCode)) {
+    return PROVIDER_CODES[providerCode];
+  }
+  if (status === undefined) {
+    return 'provider_unreachable';
+  }
+  if (status === 401 || status === 403) {
+    return 'account_signed_out';
+  }
+  if (status === PAYMENT_REQUIRED) {
+    return 'account_no_credit';
+  }
+  if (status === TOO_LARGE) {
+    return 'conversation_too_long';
+  }
+  if (status === TOO_MANY_REQUESTS) {
+    return 'account_limit';
+  }
+  return status >= SERVER_ERROR ? 'provider_down' : 'provider_refused';
+}

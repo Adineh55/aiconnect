@@ -128,6 +128,6 @@ test('a TensorPass account without a plan reads the plans and the billing page w
   const access = account.plan!(store, () => undefined);
   assert.deepEqual((await access.subscription()).plans, plans);
   assert.match(await access.billingPage('pro'), /view=subscribe&plan=pro/);
-  await assert.rejects(access.billingPage('gold'), { status: 400, code: 'plan_unknown' });
+  await assert.rejects(access.billingPage('gold'), { status: 400, code: 'provider_refused' });
   assert.ok(gateway.calls.every((call) => call.headers.get('authorization') === 'Bearer tpp-1'));
 });
