@@ -278,3 +278,28 @@ test('the page connects when it becomes visible and announces the wallet as wall
   page.document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(await announced, connection.provider);
 });
+
+test('a tab Chrome froze drops its socket, opens none while frozen, and connects again once resumed', async () => {
+  const { app, connection } = await handedOver();
+  const page = Object.assign(new EventTarget(), {
+    document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
+  });
+  connection.watch(page as unknown as Window);
+  await connection.connect();
+  const first = app.socket;
+  page.document.visibilityState = 'hidden';
+  page.document.dispatchEvent(new Event('visibilitychange'));
+  page.document.dispatchEvent(new Event('freeze'));
+  assert.equal(first.closed, true);
+  // Chrome gives the tab back visible before it resumes it, as Chrome 155 does on Android.
+  page.document.visibilityState = 'visible';
+  page.document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(app.sockets.length, 1);
+  const announced = new Promise((resolve) => page.addEventListener('aiwallet:announce', (event) => {
+    resolve((event as CustomEvent).detail);
+  }));
+  page.document.dispatchEvent(new Event('resume'));
+  assert.equal(await announced, connection.provider);
+  assert.equal(app.sockets.length, 2);
+  assert.equal(app.socket.closed, false);
+});

@@ -5,6 +5,10 @@
 // loads, the page tries the app's ports and, once one greets it, announces the wallet over that socket as a
 // wallet announces itself, so the SDK uses it as it uses `window.aiwallet`. A session the app no longer keeps
 // is forgotten (localSession.ts).
+//
+// Chrome freezes a tab hidden for a minute, which fails the page's sockets, and gives the tab back visible
+// before it resumes it, so a socket opened as it becomes visible fails as well. The page drops its socket as
+// it freezes and tries the app's ports once resumed.
 
 import type { WalletProvider } from '../walletProvider.ts';
 import { openChannel } from './localChannel.ts';
@@ -26,6 +30,7 @@ export class LocalConnection {
   private channel: LocalChannel | null = null;
   private opening: Promise<LocalChannel | null> | null = null;
   private watched: EventTarget | null = null;
+  private frozen = false;
 
   constructor(env: LocalEnvironment) {
     this.env = env;
@@ -53,8 +58,8 @@ export class LocalConnection {
   }
 
   /**
-   * Connects when the page becomes visible and once now, and answers a page's request for its wallet while
-   * connected. A tab without a session does nothing on either.
+   * Connects when the page becomes visible or resumes and once now, and answers a page's request for its
+   * wallet while connected. A tab without a session does nothing on any.
    */
   watch(page: Window): void {
     if (this.watched) {
@@ -62,9 +67,17 @@ export class LocalConnection {
     }
     this.watched = page;
     page.document.addEventListener('visibilitychange', () => {
-      if (page.document.visibilityState === 'visible') {
+      if (page.document.visibilityState === 'visible' && !this.frozen) {
         void this.connect();
       }
+    });
+    page.document.addEventListener('freeze', () => {
+      this.frozen = true;
+      this.channel?.close();
+    });
+    page.document.addEventListener('resume', () => {
+      this.frozen = false;
+      void this.connect();
     });
     page.addEventListener('aiwallet:request', () => {
       if (this.channel) {
@@ -94,7 +107,10 @@ export class LocalConnection {
       onClose: (closed) => this.closed(closed),
     }, this.env.openSocket);
     if (!channel) {
-      this.sessions.forgetEnded(this.env.now());
+      // Sockets a freeze failed say nothing of the app.
+      if (!this.frozen) {
+        this.sessions.forgetEnded(this.env.now());
+      }
       return null;
     }
     this.channel = channel;
