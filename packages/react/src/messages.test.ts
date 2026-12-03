@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alreadyAddedLine, builtInMessages, installLabel, installText } from './messages.ts';
+import { alreadyAddedLine, builtInMessages, installLabel, installText, walletWords } from './messages.ts';
 
 test('in Safari the install step tells a visitor who added the wallet how to allow it on every website', () => {
   for (const messages of Object.values(builtInMessages)) {
@@ -38,4 +38,20 @@ test('the install step names the visitor\'s browser, or says their browser for o
 test('the install button names the visitor\'s browser, or installs the wallet in a browser it does not name', () => {
   assert.equal(installLabel(builtInMessages.en, 'brave'), 'Add to Brave');
   assert.equal(installLabel(builtInMessages.en, 'other'), 'Install AI Wallet');
+});
+
+test('the steps around a wallet name TensorPass in the app and over the local connection, AI Wallet elsewhere', () => {
+  const local = walletWords(builtInMessages.en, 'local');
+  assert.equal(local.connectText, 'TensorPass answers this site with the AI plan you already pay for.');
+  assert.equal(local.connectButton, 'Connect TensorPass');
+  assert.equal(walletWords(builtInMessages.en, 'app').waitingTitle, 'Continue in TensorPass');
+  assert.equal(walletWords(builtInMessages.en, 'extension').connectButton, 'Connect AI Wallet');
+  assert.equal(walletWords(builtInMessages.en, null).checking, 'Looking for AI Wallet');
+  for (const messages of Object.values(builtInMessages)) {
+    for (const host of ['extension', 'app', 'local', null] as const) {
+      const words = Object.values(walletWords(messages, host));
+      assert.ok(words.every((line) => !line.includes('{wallet}')), words.join(' | '));
+      assert.ok(words.every((line) => !/\b[dl]'(AI Wallet|TensorPass)/.test(line)), words.join(' | '));
+    }
+  }
 });

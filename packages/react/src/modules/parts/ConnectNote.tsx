@@ -9,8 +9,8 @@ import type { AiConnect, ConnectionState } from '@tensorpass/aiconnect';
 import { useAiConnect } from '../../AiConnectProvider.tsx';
 import { ConnectRing } from '../../ConnectRing.tsx';
 import { ProviderMarks } from '../../ProviderMarks.tsx';
-import { refusalStep } from '../../messages.ts';
-import { linkTarget, walletStep } from '../../walletStep.ts';
+import { refusalStep, walletWords } from '../../messages.ts';
+import { linkTarget, namedWalletHost, walletStep } from '../../walletStep.ts';
 import type { WalletLink } from '../../walletStep.ts';
 import { useActionAttribute } from './moduleAnalytics.ts';
 import type { FailureMessages, ModuleMessages, PickerMessages } from '../../messages.ts';
@@ -39,16 +39,17 @@ interface StepCopy {
 
 function connectionStep(state: ConnectionState, copy: StepCopy): Step | null {
   const { client, messages, moduleMessages, failureMessages, pending } = copy;
+  const words = walletWords(messages, namedWalletHost(client.walletHost, client.walletRoute));
   switch (state.status) {
     case 'connected':
       return null;
     // A site the visitor approved connects in a moment, so the check shows only for a waiting question.
     case 'checking':
-      return pending ? { title: messages.checking, text: '' } : null;
+      return pending ? { title: words.checking, text: '' } : null;
     case 'noWallet':
       return walletStep(client.walletRoute, messages);
     case 'connecting':
-      return { title: messages.waitingTitle, text: messages.waitingText, live: true };
+      return { title: words.waitingTitle, text: words.waitingText, live: true };
     case 'error': {
       const failure = { account: '', host: client.walletHost, messages: failureMessages };
       const refusal = refusalStep(state, messages, failure);
@@ -56,8 +57,8 @@ function connectionStep(state: ConnectionState, copy: StepCopy): Step | null {
     }
     default:
       return {
-        title: messages.connectTitle,
-        text: pending ? moduleMessages.pendingText : messages.connectText,
+        title: words.connectTitle,
+        text: pending ? moduleMessages.pendingText : words.connectText,
         connect: moduleMessages.connect,
       };
   }

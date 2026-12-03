@@ -3,7 +3,7 @@
 // iPhone gets the AI Wallet app; another iPhone browser opens the page again in Safari or in the app; Chrome
 // and the other Chromium browsers of Android use the TensorPass app, whose button runs the client's hand over.
 
-import type { WalletRoute } from '@tensorpass/aiconnect';
+import type { WalletHost, WalletRoute } from '@tensorpass/aiconnect';
 import { alreadyAddedLine, installLabel, installText } from './messages.ts';
 import type { PickerMessages } from './messages.ts';
 
@@ -80,4 +80,12 @@ export function walletStep(route: WalletRoute, messages: PickerMessages): Wallet
 /** The attributes of a link of the step: a new tab for an install page, the same tab for a hand over. */
 export function linkTarget(walletLink: WalletLink): { target?: string; rel?: string } {
   return walletLink.newTab ? { target: '_blank', rel: 'noreferrer' } : {};
+}
+
+/**
+ * Where the wallet the page names runs: the one found, and before any is found the TensorPass app over the local
+ * connection in Chrome and the other Chromium browsers of Android, the only wallet they reach; null otherwise.
+ */
+export function namedWalletHost(found: WalletHost | null, route: WalletRoute): WalletHost | null {
+  return found ?? (route.kind === 'androidApp' ? 'local' : null);
 }

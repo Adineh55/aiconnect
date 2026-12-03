@@ -3,7 +3,7 @@
 // moduleMessages.ts and failures/, whose failureText words an answer that failed.
 
 import { BROWSER_NAMES } from '@tensorpass/aiconnect';
-import type { VisitorBrowser, WalletFailureCode, WalletRefusal } from '@tensorpass/aiconnect';
+import type { VisitorBrowser, WalletFailureCode, WalletHost, WalletRefusal } from '@tensorpass/aiconnect';
 import { failureText, walletNameOf } from './failures/failureMessages.ts';
 import type { FailureContext } from './failures/failureMessages.ts';
 import type { PickerMessages, RefusalStep } from './pickerMessages.ts';
@@ -37,6 +37,25 @@ export function installText(messages: PickerMessages, browser: VisitorBrowser): 
 // browser runs the wallet everywhere once it is added, and has no such line.
 export function alreadyAddedLine(messages: PickerMessages, browser: VisitorBrowser): string | undefined {
   return browser === 'safari' ? messages.safariAlreadyAdded : undefined;
+}
+
+// The words of the steps around a wallet that answers: looking for it, connecting it and waiting for it.
+export type WalletWords = Pick<
+  PickerMessages, 'checking' | 'connectTitle' | 'connectText' | 'connectButton' | 'waitingTitle' | 'waitingText'
+>;
+
+// Those words with the name of the wallet the visitor uses, from where it runs (`walletNameOf`).
+export function walletWords(messages: PickerMessages, host: WalletHost | null): WalletWords {
+  const wallet = walletNameOf(host);
+  const named = (line: string) => line.replaceAll('{wallet}', wallet);
+  return {
+    checking: named(messages.checking),
+    connectTitle: named(messages.connectTitle),
+    connectText: named(messages.connectText),
+    connectButton: named(messages.connectButton),
+    waitingTitle: named(messages.waitingTitle),
+    waitingText: named(messages.waitingText),
+  };
 }
 
 // The step a connection in error shows: the words for the reason the wallet gave, or the line of the failure's

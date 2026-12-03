@@ -1,7 +1,8 @@
-// The connect window a site shows: one card over the page that connects the visitor's AI through
-// the AI Wallet. It says what happens, waits while the wallet asks the visitor, explains how to
-// get the wallet on this device when it is missing (and, in Safari, how to allow a wallet already added on
-// every website), and lets the visitor try again after a refusal. The wallet's accounts stay in the wallet,
+// The connect window a site shows: one card over the page that connects the visitor's AI through the
+// visitor's wallet, named as the visitor knows it (AI Wallet, or TensorPass in the app and over the local
+// connection). It says what happens, waits while the wallet asks the visitor, explains how to get the wallet
+// on this device when it is missing (and, in Safari, how to allow a wallet already added on every website),
+// and lets the visitor try again after a refusal. The wallet's accounts stay in the wallet,
 // which the site cannot read. A visitor without the wallet can sign in to a web account on the page instead
 // (WebAccountStep.tsx), whose credential the site keeps.
 
@@ -10,9 +11,9 @@ import type { ReactNode } from 'react';
 import { AboutView } from './AboutView.tsx';
 import { useAiConnect } from './AiConnectProvider.tsx';
 import { ConnectRing } from './ConnectRing.tsx';
-import { refusalStep } from './messages.ts';
+import { refusalStep, walletWords } from './messages.ts';
 import { ProviderMarks } from './ProviderMarks.tsx';
-import { linkTarget, walletStep } from './walletStep.ts';
+import { linkTarget, namedWalletHost, walletStep } from './walletStep.ts';
 import { WebAccountConnected, WebSignIns, WebSigningIn } from './WebAccountStep.tsx';
 
 function useEscapeToClose(onClose: () => void) {
@@ -61,11 +62,12 @@ function InstallStep() {
 function WalletStep() {
   const { client, state, messages, failureMessages } = useAiConnect();
   const connect = () => client.connect();
+  const words = walletWords(messages, namedWalletHost(client.walletHost, client.walletRoute));
   switch (state.status) {
     case 'checking':
-      return <Step live={false} title={messages.checking} text="" />;
+      return <Step live={false} title={words.checking} text="" />;
     case 'connecting':
-      return <Step live title={messages.waitingTitle} text={messages.waitingText} />;
+      return <Step live title={words.waitingTitle} text={words.waitingText} />;
     case 'noWallet':
       return <InstallStep />;
     case 'error': {
@@ -79,8 +81,8 @@ function WalletStep() {
     }
     default:
       return (
-        <Step live={false} title={messages.connectTitle} text={messages.connectText}>
-          <button type="button" className="aic-primary" onClick={connect}>{messages.connectButton}</button>
+        <Step live={false} title={words.connectTitle} text={words.connectText}>
+          <button type="button" className="aic-primary" onClick={connect}>{words.connectButton}</button>
         </Step>
       );
   }

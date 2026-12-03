@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { builtInMessages } from './messages.ts';
-import { linkTarget, walletStep } from './walletStep.ts';
+import { linkTarget, namedWalletHost, walletStep } from './walletStep.ts';
 
 const en = builtInMessages.en;
 const APP_URL = 'https://tensorpass.app/open?url=https%3A%2F%2Fshop.example%2F';
@@ -67,4 +67,10 @@ test('every language words the phone steps without naming an extension or a relo
       assert.doesNotMatch(text, /extension|reload|recharg|תוסף|إضافة|扩展|\s[-–—]\s|--/i, `${locale}.${key}`);
     }
   }
+});
+
+test('the page names the wallet found, and before any the TensorPass app in an Android Chromium browser', () => {
+  assert.equal(namedWalletHost('extension', { kind: 'androidApp' }), 'extension');
+  assert.equal(namedWalletHost(null, { kind: 'androidApp' }), 'local');
+  assert.equal(namedWalletHost(null, { kind: 'install', browser: 'chrome', url: 'https://tensorpass.app/wallet' }), null);
 });

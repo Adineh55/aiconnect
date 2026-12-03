@@ -42,6 +42,8 @@ export interface PickerMessages {
   help: string;
   aboutTitle: string;
   aboutPoints: string[];
+  // The steps around a wallet that answers, where `{wallet}` names the wallet the visitor uses (see
+  // `walletWords` in messages.ts).
   checking: string;
   connectTitle: string;
   connectText: string;
@@ -78,11 +80,11 @@ const en: PickerMessages = {
     'This site asks the wallet for answers and never sees your keys or your other conversations.',
     'You choose the account for each site, and switch the site off from the wallet at any time.',
   ],
-  checking: 'Looking for AI Wallet',
+  checking: 'Looking for {wallet}',
   connectTitle: 'Use your own AI here',
-  connectText: 'AI Wallet answers this site with the AI plan you already pay for.',
-  connectButton: 'Connect AI Wallet',
-  waitingTitle: 'Continue in AI Wallet',
+  connectText: '{wallet} answers this site with the AI plan you already pay for.',
+  connectButton: 'Connect {wallet}',
+  waitingTitle: 'Continue in {wallet}',
   waitingText: 'Its window is open. This page continues on its own.',
   installTitle: 'Use your ChatGPT, Claude or Gemini plan here',
   installText: (browser) => `Add AI Wallet to ${browser ?? 'your browser'} and this site answers with the AI plan `
@@ -140,11 +142,11 @@ const fr: PickerMessages = {
     'Ce site demande ses réponses au portefeuille et ne voit ni vos clés ni vos autres conversations.',
     'Vous choisissez le compte de chaque site, et vous coupez un site depuis le portefeuille à tout moment.',
   ],
-  checking: 'Recherche d\'AI Wallet',
+  checking: 'Recherche de votre portefeuille {wallet}',
   connectTitle: 'Utilisez votre propre IA ici',
-  connectText: 'AI Wallet répond à ce site avec l\'abonnement d\'IA que vous payez déjà.',
-  connectButton: 'Connecter AI Wallet',
-  waitingTitle: 'Continuez dans AI Wallet',
+  connectText: '{wallet} répond à ce site avec l\'abonnement d\'IA que vous payez déjà.',
+  connectButton: 'Connecter {wallet}',
+  waitingTitle: 'Continuez dans {wallet}',
   waitingText: 'Sa fenêtre est ouverte. Cette page continue toute seule.',
   installTitle: 'Utilisez ici votre abonnement ChatGPT, Claude ou Gemini',
   installText: (browser) => `Ajoutez AI Wallet à ${browser ?? 'votre navigateur'} et ce site répond avec `
@@ -203,11 +205,11 @@ const he: PickerMessages = {
     'האתר מבקש תשובות מהארנק ואינו רואה את המפתחות שלכם או שיחות אחרות.',
     'אתם בוחרים חשבון לכל אתר, ומנתקים אתר מהארנק בכל רגע.',
   ],
-  checking: 'מחפשים את AI Wallet',
+  checking: 'מחפשים את {wallet}',
   connectTitle: 'השתמשו כאן בבינה המלאכותית שלכם',
-  connectText: 'AI Wallet עונה לאתר הזה עם המנוי שאתם כבר משלמים עליו.',
-  connectButton: 'חיבור AI Wallet',
-  waitingTitle: 'המשיכו ב AI Wallet',
+  connectText: '{wallet} עונה לאתר הזה עם המנוי שאתם כבר משלמים עליו.',
+  connectButton: 'חיבור {wallet}',
+  waitingTitle: 'המשיכו ב {wallet}',
   waitingText: 'החלון שלו פתוח. הדף ימשיך מעצמו.',
   installTitle: 'השתמשו כאן במנוי ChatGPT, Claude או Gemini שלכם',
   installText: (browser) => `הוסיפו את AI Wallet לדפדפן ${browser ?? 'שלכם'} והאתר יענה עם מנוי הבינה המלאכותית `
@@ -264,11 +266,11 @@ const ar: PickerMessages = {
     'يطلب هذا الموقع الإجابات من المحفظة ولا يرى مفاتيحك أو محادثاتك الأخرى.',
     'تختار الحساب لكل موقع، ويمكنك إيقاف الموقع من المحفظة في أي وقت.',
   ],
-  checking: 'جارٍ البحث عن AI Wallet',
+  checking: 'جارٍ البحث عن {wallet}',
   connectTitle: 'استخدم الذكاء الاصطناعي الخاص بك هنا',
-  connectText: 'يجيب AI Wallet على هذا الموقع باشتراك الذكاء الاصطناعي الذي تدفع ثمنه بالفعل.',
-  connectButton: 'ربط AI Wallet',
-  waitingTitle: 'تابع في AI Wallet',
+  connectText: 'يجيب {wallet} على هذا الموقع باشتراك الذكاء الاصطناعي الذي تدفع ثمنه بالفعل.',
+  connectButton: 'ربط {wallet}',
+  waitingTitle: 'تابع في {wallet}',
   waitingText: 'نافذته مفتوحة. ستتابع هذه الصفحة من تلقاء نفسها.',
   installTitle: 'استخدم هنا اشتراكك في ChatGPT أو Claude أو Gemini',
   installText: (browser) => `أضف AI Wallet إلى ${browser ?? 'متصفحك'} وسيجيب هذا الموقع باشتراك الذكاء الاصطناعي `
@@ -326,11 +328,11 @@ const zh: PickerMessages = {
     '这个网站向钱包请求回答，看不到你的密钥和你的其他对话。',
     '你为每个网站选择账户，并可随时在钱包中关闭某个网站。',
   ],
-  checking: '正在查找 AI Wallet',
+  checking: '正在查找 {wallet}',
   connectTitle: '在这里使用你自己的 AI',
-  connectText: 'AI Wallet 用你已经付费的 AI 订阅来回答这个网站。',
-  connectButton: '连接 AI Wallet',
-  waitingTitle: '在 AI Wallet 中继续',
+  connectText: '{wallet} 用你已经付费的 AI 订阅来回答这个网站。',
+  connectButton: '连接 {wallet}',
+  waitingTitle: '在 {wallet} 中继续',
   waitingText: '它的窗口已打开。此页面会自动继续。',
   installTitle: '在这里使用你的 ChatGPT、Claude 或 Gemini 订阅',
   installText: (browser) => `把 AI Wallet 添加到${browser ? ` ${browser} ` : '你的浏览器'}后，`
