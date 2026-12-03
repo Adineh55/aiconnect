@@ -32,7 +32,7 @@ export interface PlanOfferMessages {
 }
 
 const en: WebAccountMessages = {
-  offerTitle: 'No extension? Use an account here',
+  offerTitle: 'Or use an account here',
   signInWith: 'Sign in with {account}',
   signingInTitle: 'Continue in the {account} window',
   signingInText: 'Sign in there. This page continues on its own.',
@@ -57,7 +57,7 @@ const en: WebAccountMessages = {
 };
 
 const fr: WebAccountMessages = {
-  offerTitle: 'Sans extension ? Utilisez un compte ici',
+  offerTitle: 'Ou utilisez un compte ici',
   signInWith: 'Se connecter avec {account}',
   signingInTitle: 'Continuez dans la fenêtre {account}',
   signingInText: 'Connectez-vous dans cette fenêtre. Cette page continue toute seule.',
@@ -83,7 +83,7 @@ const fr: WebAccountMessages = {
 };
 
 const he: WebAccountMessages = {
-  offerTitle: 'אין תוסף? השתמשו כאן בחשבון',
+  offerTitle: 'או השתמשו כאן בחשבון',
   signInWith: 'התחברות עם {account}',
   signingInTitle: 'המשיכו בחלון של {account}',
   signingInText: 'התחברו בחלון הזה. הדף ימשיך מעצמו.',
@@ -108,7 +108,7 @@ const he: WebAccountMessages = {
 };
 
 const ar: WebAccountMessages = {
-  offerTitle: 'لا توجد إضافة؟ استخدم حسابًا هنا',
+  offerTitle: 'أو استخدم حسابًا هنا',
   signInWith: 'تسجيل الدخول باستخدام {account}',
   signingInTitle: 'تابع في نافذة {account}',
   signingInText: 'سجّل الدخول في تلك النافذة. ستتابع هذه الصفحة من تلقاء نفسها.',
@@ -133,7 +133,7 @@ const ar: WebAccountMessages = {
 };
 
 const zh: WebAccountMessages = {
-  offerTitle: '没有扩展？在这里使用一个账户',
+  offerTitle: '或在这里使用一个账户',
   signInWith: '使用 {account} 登录',
   signingInTitle: '在 {account} 窗口中继续',
   signingInText: '请在那个窗口中登录。此页面会自动继续。',
