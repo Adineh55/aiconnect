@@ -27,6 +27,7 @@ try {
     import { renderToString } from 'react-dom/server';
     import { AiConnect } from '@tensorpass/aiconnect';
     import { AiConnectProvider, ConnectButton } from '@tensorpass/aiconnect-react';
+    import { Composer, PartsProvider } from '@tensorpass/aiconnect-react/parts';
     await import('@tensorpass/aiconnect/guards');
     await import('@tensorpass/aiconnect/callback');
     await import('@tensorpass/aiconnect-design/brand-mark');
@@ -34,6 +35,11 @@ try {
     const html = renderToString(createElement(AiConnectProvider, { client: new AiConnect() },
       createElement(ConnectButton)));
     assert(html.length > 0, 'React components must render on the server');
+    const questionBox = createElement(Composer, {
+      busy: false, placeholder: 'Ask', onSend() {}, onStop() {}, fieldRef: { current: null },
+    });
+    const parts = renderToString(createElement(PartsProvider, null, questionBox));
+    assert(parts.includes('aria-label="Send"'), 'The conversation parts must render without a client');
   `], { cwd: directory, stdio: 'inherit' });
   const cli = spawnSync(path.join(directory, 'node_modules', '.bin', 'aiconnect'), [], { encoding: 'utf8' });
   assert.equal(cli.status, 2, cli.stderr || cli.error?.message);

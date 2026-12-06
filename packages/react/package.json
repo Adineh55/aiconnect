@@ -20,7 +20,12 @@
       "types": "./dist/launcher.d.ts",
       "default": "./dist/launcher.js"
     },
+    "./parts": {
+      "types": "./dist/parts.d.ts",
+      "default": "./dist/parts.js"
+    },
     "./styles.css": "./dist/styles.css",
+    "./parts.css": "./dist/parts.css",
     "./launchers.css": "./dist/launchers.css",
     "./pcmWorklet.js": "./dist/modules/parts/dictation/pcmWorklet.js"
   },
@@ -31,7 +36,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc -b && esbuild src/styles.css --bundle --outfile=dist/styles.css --log-level=warning && cp src/modules/styles/launchers.css dist/launchers.css"
+    "build": "rm -rf dist tsconfig.tsbuildinfo && tsc -b && esbuild src/styles.css src/parts.css --bundle --outdir=dist --log-level=warning && cp src/modules/styles/launchers.css dist/launchers.css"
   },
   "dependencies": {
     "@tensorpass/aiconnect": "0.1.15",
@@ -43,6 +48,7 @@
   "devDependencies": {
     "@types/react": "^19.3.0",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "esbuild": "^0.28.2"
   },
   "publishConfig": {

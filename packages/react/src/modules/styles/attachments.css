@@ -12,12 +12,13 @@
 }
 
 /* The drop zone. The frame's wrapper draws no box of its own; the zone covers the module, which is the
-   positioned ancestor of every form. */
+   positioned ancestor of every form, or the element PartsProvider draws around a host's parts. */
 .aic-drop-area {
   display: contents;
 }
 
-.aic-inline {
+.aic-inline,
+.aic-parts {
   position: relative;
 }
 
