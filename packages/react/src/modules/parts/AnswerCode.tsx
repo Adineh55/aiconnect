@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useAiConnect } from '../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../ModuleCopyContext.ts';
 import { CheckIcon, CopyIcon } from './icons.tsx';
 
 // How long the button says the code was copied.
@@ -46,7 +46,7 @@ interface AnswerCodeProps {
 }
 
 export function AnswerCode({ language, text, caret }: AnswerCodeProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const { codeRef, copied, copy } = useCopyCode(text);
   return (
     <div className="aic-code">

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import type { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent, RefObject } from 'react';
 import type { Dictation, ReadableParts } from '@tensorpass/aiconnect';
 import type { PreparedAttachment } from '@tensorpass/aiconnect/attachments';
-import { useAiConnect } from '../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../ModuleCopyContext.ts';
 import { AttachButton } from './attachments/AttachButton.tsx';
 import { ComposerAttachments } from './attachments/AttachmentRows.tsx';
 import type { Attachments } from './attachments/useAttachments.ts';
@@ -26,6 +26,8 @@ export interface ComposerProps {
   // The question's files, when the site takes attachments.
   attachments?: Attachments;
   reads?: ReadableParts;
+  // The name of the account that answers, for the note on a file it does not read.
+  account?: string;
   // The account's dictation, and whether the site takes voice.
   dictation?: Dictation | null;
   voice?: boolean;
@@ -47,7 +49,7 @@ export function fitHeight(field: HTMLTextAreaElement | null): void {
 }
 
 export function StopButton({ onStop }: { onStop: () => void }) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   return (
     <button type="button" className="aic-stop" onClick={onStop}>
       <i aria-hidden="true" />{moduleMessages.stop}
@@ -111,8 +113,8 @@ function pasteHandler(attachments: Attachments | undefined) {
 }
 
 export function Composer(props: ComposerProps) {
-  const { busy, placeholder, onStop, fieldRef, attachments, reads, dictation } = props;
-  const { moduleMessages } = useAiConnect();
+  const { busy, placeholder, onStop, fieldRef, attachments, reads, account = '', dictation } = props;
+  const { moduleMessages } = useModuleCopy();
   const question = useQuestionText(props);
   const voice = useDictation(dictation ?? null, question.insert);
   const voiceOn = useVoiceAvailable(dictation, props.voice);
@@ -130,7 +132,9 @@ export function Composer(props: ComposerProps) {
     <form className="aic-composer" onSubmit={question.onSubmit}>
       {note ? <p className="aic-composer-note" role="alert">{note}</p> : null}
       <div className="aic-field" data-dictating={dictating || undefined}>
-        {attachments && reads ? <ComposerAttachments attachments={attachments} reads={reads} /> : null}
+        {attachments && reads ? (
+          <ComposerAttachments attachments={attachments} reads={reads} account={account} />
+        ) : null}
         {dictating ? <DictationBar dictation={voice} /> : (
           <>
             {attachments?.policy ? <AttachButton policy={attachments.policy} onFiles={attachments.add} /> : null}

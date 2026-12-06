@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { Dictation, DictationEvent } from '@tensorpass/aiconnect';
 import type { ModuleMessages } from '../../../messages.ts';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { startCapture } from './audioCapture.ts';
 import { recognitionClass, startBrowserSpeech } from './browserSpeech.ts';
 import { dictationLanguage } from './dictationLanguage.ts';
@@ -122,7 +122,7 @@ async function transcriptOf(recording: Recording, written: RefObject<string>): P
 // The recording that runs and how it ends: released, or failed with the words that say why. Leaving the page
 // releases the microphone.
 function useRecordingEnd(recordingRef: RefObject<Recording | null>, reset: () => void) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const [error, setError] = useState<string | null>(null);
   const end = useCallback(() => {
     releaseRecording(recordingRef.current);
@@ -138,7 +138,7 @@ function useRecordingEnd(recordingRef: RefObject<Recording | null>, reset: () =>
 }
 
 export function useDictation(dictation: Dictation | null, onFinal: (text: string) => void) {
-  const { locale } = useAiConnect();
+  const { locale } = useModuleCopy();
   const { view, written, write, level, status, reset } = useDictationView();
   const recording = useRef<Recording | null>(null);
   const { error, setError, end, fail } = useRecordingEnd(recording, reset);

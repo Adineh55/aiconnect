@@ -3,7 +3,7 @@
 // tools the site keeps out of `visibleTools` run without a line.
 
 import type { ToolActivity as Activity } from '../../useAiChat.ts';
-import { useAiConnect } from '../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../ModuleCopyContext.ts';
 import { CheckIcon } from './icons.tsx';
 
 type ToolStatus = 'running' | 'done' | 'failed';
@@ -28,7 +28,7 @@ function argumentSummary(args: Record<string, unknown>): string {
 }
 
 function ToolRow({ activity, label }: { activity: Activity; label?: string }) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const status = statusOf(activity);
   const summary = argumentSummary(activity.call.arguments);
   return (
@@ -47,7 +47,13 @@ function ToolRow({ activity, label }: { activity: Activity; label?: string }) {
   );
 }
 
-export function ToolActivityList({ tools, labels }: { tools: Activity[]; labels?: Record<string, string> }) {
+export interface ToolActivityListProps {
+  tools: Activity[];
+  // A plain name for each tool, shown in place of the tool's own name.
+  labels?: Record<string, string>;
+}
+
+export function ToolActivityList({ tools, labels }: ToolActivityListProps) {
   const shown = tools.filter((activity) => activity.visible !== false);
   if (shown.length === 0) {
     return null;

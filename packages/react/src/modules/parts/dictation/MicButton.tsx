@@ -4,7 +4,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { Dictation } from '@tensorpass/aiconnect';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { MicIcon } from '../icons.tsx';
 import { useActionAttribute } from '../moduleAnalytics.ts';
 import { dictationAvailable } from './useDictation.ts';
@@ -17,7 +17,7 @@ export function useVoiceAvailable(dictation: Dictation | null | undefined, voice
 }
 
 export function MicButton({ onClick }: { onClick: () => void }) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const tracking = useActionAttribute('voice');
   return (
     <button type="button" className="aic-tool-button" aria-label={moduleMessages.dictate} title={moduleMessages.dictate}

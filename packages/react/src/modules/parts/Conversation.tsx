@@ -12,27 +12,14 @@ import { useAiConnect } from '../../AiConnectProvider.tsx';
 import { ConnectRing } from '../../ConnectRing.tsx';
 import type { PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import type { ChatTurn } from '../../useAiChat.ts';
-import type { AiModuleProps } from '../types.ts';
-import { AnswerText } from './AnswerText.tsx';
 import { QuestionAttachments } from './attachments/AttachmentRows.tsx';
 import { ConnectStep } from './ConnectStep.tsx';
 import { PlanOffer } from './PlanOffer.tsx';
 import { useActionAttribute } from './moduleAnalytics.ts';
-import { ArrowIcon, WaveIcon } from './icons.tsx';
-import { ToolActivityList } from './ToolActivity.tsx';
+import { ArrowIcon } from './icons.tsx';
+import { TurnBody } from './TurnBody.tsx';
+import type { TurnView } from './TurnBody.tsx';
 import type { ModuleChat } from './useModuleChat.ts';
-
-export type TurnView = Pick<AiModuleProps, 'toolLabels' | 'renderToolResults'>;
-
-export interface TurnBodyProps {
-  turn: ChatTurn;
-  live: boolean;
-  stopped: boolean;
-  view: TurnView;
-  linkAllowed: (href: string) => boolean;
-  // Every file the visitor added up to this turn.
-  attachments: PreparedAttachment[];
-}
 
 // The refusal of a TensorPass plan without a subscription. Signed in on the page, the account's plans show in
 // the chat; through a wallet, the failure's line sends the visitor to choose a plan in the wallet.
@@ -64,26 +51,6 @@ function Question({ text, attachments, unread }: QuestionProps) {
           {moduleMessages.unreadPages.replaceAll('{count}', String(unread)).replaceAll('{account}', account)}
         </p>
       ) : null}
-    </>
-  );
-}
-
-// What a turn shows under its question: the tools as they run, a thinking line until the first
-// words arrive, the answer, whether the visitor stopped it, and the site's own result cards.
-export function TurnBody({ turn, live, stopped, view, linkAllowed, attachments }: TurnBodyProps) {
-  const { moduleMessages } = useAiConnect();
-  const toolRunning = turn.tools.some((activity) => activity.result === null);
-  const results = view.renderToolResults?.(turn, { attachments });
-  return (
-    <>
-      <ToolActivityList tools={turn.tools} labels={view.toolLabels} />
-      {live && !turn.answer && !toolRunning ? (
-        <p className="aic-thinking"><WaveIcon size={16} className="aic-live-arcs" />{moduleMessages.thinking}</p>
-      ) : null}
-      <AnswerText text={turn.answer} streaming={live && Boolean(turn.answer)} linkAllowed={linkAllowed}
-        blocked={Boolean(turn.blocked)} />
-      {stopped ? <p className="aic-stopped"><i aria-hidden="true" />{moduleMessages.stopped}</p> : null}
-      {results ? <div className="aic-results">{results}</div> : null}
     </>
   );
 }

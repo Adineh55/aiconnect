@@ -5,7 +5,7 @@
 import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
 import type { AttachmentPolicy } from '@tensorpass/aiconnect/attachments';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { PaperclipIcon } from '../icons.tsx';
 import { useActionAttribute } from '../moduleAnalytics.ts';
 
@@ -21,8 +21,13 @@ function acceptOf(policy: AttachmentPolicy): string {
   return [...(policy.images !== false ? IMAGE_TYPES : []), ...(policy.files !== false ? FILE_TYPES : [])].join(',');
 }
 
-export function AttachButton({ policy, onFiles }: { policy: AttachmentPolicy; onFiles: (files: File[]) => void }) {
-  const { moduleMessages } = useAiConnect();
+export interface AttachButtonProps {
+  policy: AttachmentPolicy;
+  onFiles: (files: File[]) => void;
+}
+
+export function AttachButton({ policy, onFiles }: AttachButtonProps) {
+  const { moduleMessages } = useModuleCopy();
   const input = useRef<HTMLInputElement>(null);
   const tracking = useActionAttribute('attach');
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {

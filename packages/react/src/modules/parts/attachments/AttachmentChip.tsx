@@ -3,7 +3,7 @@
 // the question box the chip has a remove button; in the conversation an image's chip opens the lightbox.
 
 import type { AttachmentKind } from '@tensorpass/aiconnect/attachments';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { CloseIcon, FileIcon } from '../icons.tsx';
 import { fileSize } from './fileSize.ts';
 
@@ -21,7 +21,7 @@ export interface AttachmentChipProps {
 }
 
 function ChipFace({ name, size, kind, preview }: Pick<AttachmentChipProps, 'name' | 'size' | 'kind' | 'preview'>) {
-  const { locale } = useAiConnect();
+  const { locale } = useModuleCopy();
   if (kind === 'image') {
     return preview ? <img className="aic-chip-thumb" src={preview} alt="" /> : <span className="aic-chip-thumb" />;
   }
@@ -37,7 +37,7 @@ function ChipFace({ name, size, kind, preview }: Pick<AttachmentChipProps, 'name
 }
 
 export function AttachmentChip({ reading, note, onRemove, onOpen, ...face }: AttachmentChipProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const label = face.kind === 'image' ? `${moduleMessages.openImage}: ${face.name}` : face.name;
   return (
     <li className="aic-chip" data-kind={face.kind} data-reading={reading || undefined}

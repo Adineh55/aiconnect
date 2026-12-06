@@ -3,7 +3,7 @@
 // the field. Escape cancels without closing the module.
 
 import type { KeyboardEvent } from 'react';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { CheckIcon, CloseIcon } from '../icons.tsx';
 import { WAVE_BARS } from './useDictation.ts';
 import type { DictationState } from './useDictation.ts';
@@ -27,7 +27,7 @@ function Waveform({ levels }: { levels: number[] }) {
 }
 
 export function DictationBar({ dictation }: { dictation: DictationState }) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const transcribing = dictation.status === 'transcribing';
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {

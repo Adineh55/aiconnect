@@ -48,7 +48,7 @@ function Block({ block, caret }: { block: AnswerBlock; caret: ReactNode }) {
   return <p className={className}><Runs runs={block.runs} caret={caret} /></p>;
 }
 
-interface AnswerTextProps {
+export interface AnswerTextProps {
   text: string;
   streaming: boolean;
   linkAllowed: (href: string) => boolean;

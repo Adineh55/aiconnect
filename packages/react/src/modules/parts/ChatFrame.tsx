@@ -50,7 +50,8 @@ function FrameHeader({ chat, title, titleId, onClose }: Omit<ChatFrameProps, 'mo
 }
 
 export function ChatFrame({ module, chat, fieldRef, ...header }: ChatFrameProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages, state } = useAiConnect();
+  const account = state.status === 'connected' ? state.providerName : '';
   const policy = module.attachments;
   const attachments = useAttachments(attachmentsOn(policy) ? policy : undefined);
   return (
@@ -61,7 +62,8 @@ export function ChatFrame({ module, chat, fieldRef, ...header }: ChatFrameProps)
           toolLabels={module.toolLabels} renderToolResults={module.renderToolResults} />
         <Composer busy={chat.busy} placeholder={module.placeholder ?? moduleMessages.placeholder} onSend={chat.ask}
           onStop={chat.stop} fieldRef={fieldRef} attachments={attachments.policy ? attachments : undefined}
-          reads={chat.reads} dictation={chat.dictation} voice={Boolean(policy) && policy?.voice !== false} />
+          reads={chat.reads} account={account} dictation={chat.dictation}
+          voice={Boolean(policy) && policy?.voice !== false} />
         <ModuleFoot credit={module.credit}>{module.footer}</ModuleFoot>
       </DropZone>
     </ModuleAnalytics.Provider>

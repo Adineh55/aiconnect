@@ -1,0 +1,116 @@
+/* The question box: the field grows with the text, and its button sends or stops. */
+
+.aic-composer {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 8px 14px 14px;
+}
+
+.aic-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 52px;
+  margin: 0;
+  padding-block: 6px;
+  padding-inline: 16px 6px;
+  border: 1px solid var(--aic-field-edge);
+  border-radius: 16px;
+  background: var(--aic-surface);
+  box-shadow: var(--aic-m-raise);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.aic-field:focus-within {
+  border-color: var(--aic-focus);
+  box-shadow: 0 0 0 1px var(--aic-focus), 0 0 0 4px var(--aic-cyan-faint);
+}
+
+.aic-field-input {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  max-height: 168px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--aic-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  caret-color: var(--aic-cyan);
+  resize: none;
+  /* The composer turns scrolling on once the text is taller than the box grows (Composer.tsx), and
+     reaching the end of that scroll leaves the conversation and the page where they are. */
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+}
+
+/* The question box draws the focus on its own edge, so the field inside draws none, whatever focus
+   rule the site sets for its own controls. */
+.aic-field-input:focus {
+  outline: none;
+}
+
+.aic-field-input::placeholder {
+  color: var(--aic-muted);
+  opacity: 1;
+}
+
+.aic-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--aic-accent);
+  color: var(--aic-accent-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 200ms var(--aic-m-ease);
+}
+
+.aic-send:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.aic-send:disabled {
+  background: var(--aic-m-fill);
+  color: var(--aic-muted);
+  cursor: default;
+}
+
+.aic-stop {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 13px 15px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--aic-accent);
+  color: var(--aic-accent-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aic-stop i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+}

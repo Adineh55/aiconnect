@@ -8,7 +8,7 @@ import {
   UnreadableFileError,
 } from '@tensorpass/aiconnect/attachments';
 import type { AttachmentPolicy, AttachmentRefusal } from '@tensorpass/aiconnect/attachments';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import type { ModuleMessages } from '../../../messages.ts';
 import { attachmentList, heldBytes, readyAttachments, stillReading } from './attachmentList.ts';
 import type { AttachmentItem } from './attachmentList.ts';
@@ -28,7 +28,7 @@ function refusalText(refusal: AttachmentRefusal, policy: AttachmentPolicy, copy:
 }
 
 export function useAttachments(policy: AttachmentPolicy | undefined) {
-  const { moduleMessages, locale } = useAiConnect();
+  const { moduleMessages, locale } = useModuleCopy();
   const [items, dispatch] = useReducer(attachmentList, []);
   // The list as last rendered, for a file read after other files changed it.
   const latest = useRef<AttachmentItem[]>(items);

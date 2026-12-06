@@ -4,8 +4,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
-import { useFocusTrap } from '../../useOverlay.ts';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
+import { useFocusTrap } from '../../useFocusTrap.ts';
 import { BackIcon, CloseIcon, ForwardIcon } from '../icons.tsx';
 
 export interface LightboxImage {
@@ -25,7 +25,7 @@ function forwardKey(dir: string): string {
 }
 
 export function Lightbox({ images, start, onClose }: LightboxProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const [index, setIndex] = useState(start);
   const layer = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);

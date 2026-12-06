@@ -1,8 +1,8 @@
 // How a module that floats over the page opens and closes: the open state, kept by the site or by
 // the module; Escape to close, which the connect window takes first while it is open; the page held
 // behind the module while it covers the screen (pageLock.ts); focus moved into the module on open and
-// back to the module's button on close. The full page mode also keeps the focus inside while it is
-// open.
+// back to the module's button on close. useFocusTrap.ts keeps the focus inside the full page mode while it
+// is open.
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -14,9 +14,6 @@ import type { AiOverlayProps } from './types.ts';
 // When a module covers the screen: the full page mode always, the panel and the popup on a phone, where
 // forms.css gives them the whole screen. On a wider screen the page beside them stays usable.
 export type OverlayCover = 'always' | 'phone';
-
-const FOCUSABLE = 'a[href], button:not([disabled]):not([tabindex="-1"]), textarea, input:not([tabindex="-1"]), '
-  + '[tabindex]:not([tabindex="-1"])';
 
 export interface OverlayRefs {
   layerRef: RefObject<HTMLElement | null>;
@@ -67,33 +64,6 @@ function useFocusOnOpen(open: boolean, { layerRef, fieldRef, launcherRef }: Over
       (launcherRef.current ?? opener.current)?.focus();
     }
   }, [open, layerRef, fieldRef, launcherRef]);
-}
-
-// The element with focus, read from the layer's own root so it works inside a shadow root too.
-function activeElement(layer: HTMLElement): Element | null {
-  return (layer.getRootNode() as Document | ShadowRoot).activeElement;
-}
-
-export function useFocusTrap(layerRef: RefObject<HTMLElement | null>, enabled: boolean) {
-  useEffect(() => {
-    const layer = layerRef.current;
-    if (!enabled || !layer) {
-      return undefined;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      const focusable = [...layer.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      if (event.key !== 'Tab' || focusable.length === 0) {
-        return;
-      }
-      const edge = event.shiftKey ? focusable[0] : focusable[focusable.length - 1];
-      if (activeElement(layer) === edge) {
-        event.preventDefault();
-        (event.shiftKey ? focusable[focusable.length - 1] : focusable[0]).focus();
-      }
-    };
-    layer.addEventListener('keydown', onKey);
-    return () => layer.removeEventListener('keydown', onKey);
-  }, [layerRef, enabled]);
 }
 
 export function useOverlay(props: AiOverlayProps, cover: OverlayCover) {

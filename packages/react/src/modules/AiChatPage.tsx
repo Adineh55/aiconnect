@@ -9,7 +9,8 @@ import { moduleClass } from './parts/moduleClass.ts';
 import { useModuleChat } from './parts/useModuleChat.ts';
 import { useModuleHandle } from './parts/useModuleHandle.ts';
 import type { AiModuleProps, AiOverlayProps } from './types.ts';
-import { useFocusTrap, useOverlay } from './useOverlay.ts';
+import { useFocusTrap } from './useFocusTrap.ts';
+import { useOverlay } from './useOverlay.ts';
 
 export interface AiChatPageProps extends AiModuleProps, AiOverlayProps {}
 

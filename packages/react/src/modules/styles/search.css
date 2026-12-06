@@ -54,6 +54,17 @@
   appearance: none;
 }
 
+/* The bar draws the focus on its own edge, so the field inside draws none, whatever focus rule the site
+   sets for its own controls. */
+.aic-search-input:focus {
+  outline: none;
+}
+
+.aic-search-input::placeholder {
+  color: var(--aic-muted);
+  opacity: 1;
+}
+
 .aic-search-input::-webkit-search-cancel-button,
 .aic-search-input::-webkit-search-decoration {
   appearance: none;

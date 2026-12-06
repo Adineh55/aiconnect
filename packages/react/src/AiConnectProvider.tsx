@@ -1,12 +1,14 @@
 // Holds the AiConnect client for a React tree, the copy of the connect window and of the interface
-// modules in the page's language, and renders the connect window when it is open.
+// modules in the page's language, and renders the connect window when it is open. It supplies
+// ModuleCopyContext, where the modules' conversation parts read their copy.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import type { AiConnect, ConnectionState } from '@tensorpass/aiconnect';
 import { ConnectModal } from './ConnectModal.tsx';
-import { builtInFailureMessages, builtInMessages, builtInModuleMessages } from './messages.ts';
+import { builtInFailureMessages, builtInMessages } from './messages.ts';
 import type { FailureMessages, Locale, ModuleMessages, PickerMessages } from './messages.ts';
+import { ModuleCopyContext, moduleCopyOf } from './ModuleCopyContext.ts';
 import { builtInWebMessages } from './webAccountMessages.ts';
 import type { WebAccountMessages } from './webAccountMessages.ts';
 
@@ -59,25 +61,26 @@ export function AiConnectProvider(props: AiConnectProviderProps) {
     }
   }), [client]);
 
+  const copy = useMemo(() => moduleCopyOf(locale, moduleMessages), [locale, moduleMessages]);
   const value = useMemo(() => ({
     client,
     state,
-    locale,
+    ...copy,
     messages: messages ?? builtInMessages[locale],
-    moduleMessages: moduleMessages ?? builtInModuleMessages[locale],
     webMessages: webMessages ?? builtInWebMessages[locale],
     failureMessages: failureMessages ?? builtInFailureMessages[locale],
     isPickerOpen,
     openPicker,
     closePicker,
-  }), [client, state, messages, moduleMessages, webMessages, failureMessages, locale, isPickerOpen, openPicker,
-    closePicker]);
+  }), [client, state, copy, messages, webMessages, failureMessages, locale, isPickerOpen, openPicker, closePicker]);
 
   return (
-    <AiConnectContext.Provider value={value}>
-      {children}
-      {isPickerOpen ? <ConnectModal /> : null}
-    </AiConnectContext.Provider>
+    <ModuleCopyContext.Provider value={copy}>
+      <AiConnectContext.Provider value={value}>
+        {children}
+        {isPickerOpen ? <ConnectModal /> : null}
+      </AiConnectContext.Provider>
+    </ModuleCopyContext.Provider>
   );
 }
 

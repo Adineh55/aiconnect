@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { DragEvent, ReactNode } from 'react';
 import { acceptsType, mediaTypeOf } from '@tensorpass/aiconnect/attachments';
 import type { AttachmentPolicy } from '@tensorpass/aiconnect/attachments';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { PaperclipIcon } from '../icons.tsx';
 
 type DragState = 'none' | 'accepted' | 'refused';
@@ -73,7 +73,7 @@ function useFileDrag(policy: AttachmentPolicy | undefined, onFiles: (files: File
 }
 
 export function DropZone({ policy, onFiles, children }: DropZoneProps) {
-  const { moduleMessages } = useAiConnect();
+  const { moduleMessages } = useModuleCopy();
   const { state, handlers } = useFileDrag(policy, onFiles);
   return (
     <div className="aic-drop-area" {...handlers}>

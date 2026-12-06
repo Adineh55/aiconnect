@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { readsAttachment } from '@tensorpass/aiconnect/attachments';
 import type { PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import type { ReadableParts } from '@tensorpass/aiconnect';
-import { useAiConnect } from '../../../AiConnectProvider.tsx';
+import { useModuleCopy } from '../../../ModuleCopyContext.ts';
 import { AttachmentChip } from './AttachmentChip.tsx';
 import { Lightbox } from './Lightbox.tsx';
 import type { Attachments } from './useAttachments.ts';
@@ -14,14 +14,16 @@ import type { Attachments } from './useAttachments.ts';
 export interface ComposerAttachmentsProps {
   attachments: Attachments;
   reads: ReadableParts;
+  // The name of the account that answers, which the note on a file it does not read names. While the name
+  // is empty, no file carries the note.
+  account: string;
 }
 
-export function ComposerAttachments({ attachments, reads }: ComposerAttachmentsProps) {
-  const { moduleMessages, state } = useAiConnect();
+export function ComposerAttachments({ attachments, reads, account }: ComposerAttachmentsProps) {
+  const { moduleMessages } = useModuleCopy();
   if (attachments.items.length === 0) {
     return null;
   }
-  const account = state.status === 'connected' ? state.providerName : '';
   const unread = moduleMessages.imageUnread.replaceAll('{account}', account);
   const unreadNote = (kind: (typeof attachments.items)[number]['kind']) => (
     account && !readsAttachment(kind, reads) ? unread : undefined
@@ -42,7 +44,11 @@ export function ComposerAttachments({ attachments, reads }: ComposerAttachmentsP
   );
 }
 
-export function QuestionAttachments({ attachments }: { attachments: PreparedAttachment[] }) {
+export interface QuestionAttachmentsProps {
+  attachments: PreparedAttachment[];
+}
+
+export function QuestionAttachments({ attachments }: QuestionAttachmentsProps) {
   const [open, setOpen] = useState<number | null>(null);
   const images = attachments.filter((item) => item.kind === 'image')
     .map((item) => ({ url: item.part.url, name: item.name }));
