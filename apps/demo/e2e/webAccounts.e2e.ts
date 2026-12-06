@@ -162,7 +162,7 @@ test('a TensorPass sign in the visitor declines says so in the connect window', 
 test('a module offers the same sign ins under its install step, in the page\'s language', async ({ page }) => {
   await page.goto(`/?module=inline&lang=fr&siteKey=${SITE_KEY}`);
   const offer = page.locator('.aic-web');
-  await expect(offer.getByText('Sans extension ? Utilisez un compte ici')).toBeVisible();
+  await expect(offer.getByText('Ou utilisez un compte ici')).toBeVisible();
   await expect(offer.getByRole('button')).toHaveText(['Se connecter avec TensorPass', 'Se connecter avec OpenRouter']);
 });
 
