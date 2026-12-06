@@ -1,6 +1,7 @@
 // The colour of each account's key card, shared by the AI Wallet and the website. Provider marks
 // keep their own colours on the card's white chip; the card itself takes a tint, with ink or white
-// text so it stays readable.
+// text so it stays readable. The accounts a person meets first (ChatGPT, Claude, Gemini, OpenRouter) take
+// tints of one lightness, so no card among them reads as the chosen or the recommended one.
 
 export interface CardTint {
   surface: string;
@@ -15,11 +16,11 @@ const WHITE = '#ffffff';
 const tint = (surface: string, text: string, glow: string): CardTint => ({ surface, text, glow });
 
 const TINTS: Record<string, CardTint> = {
-  chatgpt: tint('#2838d8', WHITE, 'rgba(40, 56, 216, 0.7)'),
+  chatgpt: tint('#bfe9d4', INK, 'rgba(16, 140, 100, 0.5)'),
   claude: tint('#f8c9b8', INK, 'rgba(214, 120, 84, 0.65)'),
   gemini: tint('#c9c7f8', INK, 'rgba(110, 96, 220, 0.55)'),
   grok: tint('#3a3d46', WHITE, 'rgba(20, 22, 28, 0.6)'),
-  openrouter: tint('#5b5ff0', WHITE, 'rgba(91, 95, 240, 0.6)'),
+  openrouter: tint('#d3d5fb', INK, 'rgba(91, 95, 240, 0.5)'),
   qwen: tint('#d6deff', INK, 'rgba(90, 110, 220, 0.5)'),
   kimi: tint('#e4e4e7', INK, 'rgba(60, 60, 70, 0.4)'),
   glm: tint('#cfe0ff', INK, 'rgba(70, 120, 220, 0.5)'),

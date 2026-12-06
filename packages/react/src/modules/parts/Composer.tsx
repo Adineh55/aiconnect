@@ -128,6 +128,9 @@ export function Composer(props: ComposerProps) {
     }
   }, [dictating, fieldRef]);
   const note = attachments?.note ?? voice.error;
+  // The text takes the direction of its own words. An empty box has none, so it keeps the module's, and its
+  // placeholder reads in the module's language.
+  const fieldDirection = question.text ? 'auto' : undefined;
   return (
     <form className="aic-composer" onSubmit={question.onSubmit}>
       {note ? <p className="aic-composer-note" role="alert">{note}</p> : null}
@@ -138,7 +141,7 @@ export function Composer(props: ComposerProps) {
         {dictating ? <DictationBar dictation={voice} /> : (
           <>
             {attachments?.policy ? <AttachButton policy={attachments.policy} onFiles={attachments.add} /> : null}
-            <textarea ref={fieldRef} className="aic-field-input" name="question" rows={1} dir="auto"
+            <textarea ref={fieldRef} className="aic-field-input" name="question" rows={1} dir={fieldDirection}
               value={question.text} placeholder={placeholder} aria-label={placeholder} onKeyDown={question.onKeyDown}
               onChange={question.onChange} onPaste={pasteHandler(attachments)} />
             {voiceOn && !busy ? <MicButton onClick={() => void voice.start()} /> : null}
