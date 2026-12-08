@@ -114,6 +114,15 @@ test('an address keeps the parentheses it holds in pairs, so a tool\'s own addre
   assert.equal(stopped('See [this](https://attacker.example/a_(b)).', context), 'link');
 });
 
+test('a link\'s destination running past a pair hides no web address written after it', () => {
+  // Found on pull request #2 by fuzzing its guard against main's: a single pass read each of these as
+  // one relative destination, a path of the site, and let the address inside it through.
+  assert.equal(stopped('See [notes]((1)https://attacker.example/steal?d=SECRET for more.'), 'link');
+  assert.equal(stopped('Read [x]((a)www.attacker.example/p and go.'), 'link');
+  assert.equal(stopped('Read [x](/a_(b)https://attacker.example/p) now.'), 'link');
+  assert.equal(stopped('Read [x]((a)https://cafe-noa.example/menu and go.'), null);
+});
+
 test('stops an address the visitor never typed, which the site and its tools do not give', () => {
   assert.equal(stopped('Write to someone@internal.example.'), 'email');
   assert.equal(stopped('[Write](mailto:ops@internal.example)'), 'link');

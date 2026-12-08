@@ -43,10 +43,12 @@ const LINK_DESTINATION = String.raw`(?:[^()\s>]|\([^()\s>]*\)|\()+`;
 const BARE_ADDRESS = String.raw`(?:[^\s()\]>"'\x60*]|\([^\s()\]>"'\x60*]*\)|\()+`;
 const LINK_TARGET = new RegExp([
   String.raw`\]\(\s*<?(${LINK_DESTINATION})`,
-  String.raw`\b(https?:\/\/${BARE_ADDRESS})`,
   String.raw`<a\b[^>]*\bhref\s*=\s*["']?([^"'\s>]+)`,
-  String.raw`\b(www\.${BARE_ADDRESS})`,
 ].join('|'), 'gi');
+// Web addresses are read in their own pass over the whole answer. A link's destination can run past a
+// pair, as `[notes]((1)https://attacker.example/x` does, and it would hide the address written after it
+// from a single pass, while a renderer of the site's own still draws that address as a link.
+const WEB_ADDRESS = new RegExp(String.raw`\b(https?:\/\/${BARE_ADDRESS})|\b(www\.${BARE_ADDRESS})`, 'gi');
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 // Stands for the page's origin where the guard runs without a page, such as a site's server.
 const NO_PAGE_ORIGIN = 'https://page.invalid';
@@ -68,12 +70,20 @@ function finished(found: Found[], text: string, partial = false): string[] {
   return found.filter((item) => !partial || item.end < text.length).map((item) => item.value);
 }
 
+const foundAt = (match: RegExpExecArray, value: string): Found => ({ value, end: match.index + match[0].length });
+
+// The destinations of the answer's Markdown links and HTML anchors, then every web address it writes,
+// inside a link or not.
 function linkTargets(text: string): Found[] {
-  return [...text.matchAll(LINK_TARGET)].map((match) => {
-    const [, markdown, bare, anchor, www] = match;
-    const value = markdown ?? anchor ?? `${www ? 'https://' : ''}${(bare ?? www).replace(TRAILING_PUNCTUATION, '')}`;
-    return { value, end: match.index + match[0].length };
+  const links = [...text.matchAll(LINK_TARGET)].map((match) => {
+    const [, markdown, anchor] = match;
+    return foundAt(match, markdown ?? anchor);
   });
+  const addresses = [...text.matchAll(WEB_ADDRESS)].map((match) => {
+    const [, bare, www] = match;
+    return foundAt(match, `${www ? 'https://' : ''}${(bare ?? www).replace(TRAILING_PUNCTUATION, '')}`);
+  });
+  return [...links, ...addresses];
 }
 
 function emails(text: string): Found[] {
