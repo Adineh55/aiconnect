@@ -23,13 +23,19 @@ export type AnswerBlock =
   | { kind: 'code'; language: string; text: string };
 
 // A bare address ends before a space, a closing bracket, a quote or an asterisk, and never on the
-// punctuation that closes a sentence: the same address the answer guard reads (LINK_TARGET in core).
-const BARE_ADDRESS = String.raw`[^\s)\]>"'\x60*]*[^\s)\]>"'\x60*.,;:!?]`;
+// punctuation that closes a sentence: the same address the answer guard reads (LINK_TARGET in core). Its
+// parentheses come in pairs, as in Wikipedia's `/wiki/Mercury_(planet)`, so a closing parenthesis with no
+// opening one ends it. The address is read in pieces that each end on a letter or a pair, so the pair is
+// tried as the address's end before its opening parenthesis is.
+const ADDRESS_PAIR = String.raw`\([^\s()\]>"'\x60*]*\)`;
+const BARE_ADDRESS = String.raw`(?:[^\s()\]>"'\x60*]*(?:${ADDRESS_PAIR}|[^\s)\]>"'\x60*.,;:!?]))+`;
+// A link's address holds its parentheses in pairs too, and the first one left unpaired closes the link.
+const LINK_DESTINATION = String.raw`(?:[^()\s]|\([^()\s]*\)|\()+`;
 const INLINE = new RegExp([
   String.raw`\*\*([^*\n]+)\*\*`,
   String.raw`\x60([^\x60\n]+)\x60`,
-  String.raw`!\[([^\]\n]*)\]\([^)\s]+\)`,
-  String.raw`\[([^\]\n]+)\]\(([^)\s]+)\)`,
+  String.raw`!\[([^\]\n]*)\]\(${LINK_DESTINATION}\)`,
+  String.raw`\[([^\]\n]+)\]\((${LINK_DESTINATION})\)`,
   String.raw`\b((?:https?:\/\/|www\.)${BARE_ADDRESS})`,
   String.raw`\*([^*\s][^*\n]*?)\*`,
 ].join('|'), 'gi');

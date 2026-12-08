@@ -104,6 +104,16 @@ test('a result added to the conversation\'s list gives its addresses from then o
   assert.equal(linkAllowed(PLANTED, context), true);
 });
 
+test('an address keeps the parentheses it holds in pairs, so a tool\'s own address passes whole', () => {
+  const wiki = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+  const context = withResults(JSON.stringify({ title: 'Mercury', url: wiki }));
+  assert.equal(stopped(`Read ${wiki}.`, context), null);
+  assert.equal(stopped(`Read [Mercury](${wiki}) first.`, context), null);
+  assert.equal(stopped(`Mercury (see ${wiki}) is the closest.`, context), null);
+  assert.equal(stopped('Go to www.attacker.example/a_(b) now.', context), 'link');
+  assert.equal(stopped('See [this](https://attacker.example/a_(b)).', context), 'link');
+});
+
 test('stops an address the visitor never typed, which the site and its tools do not give', () => {
   assert.equal(stopped('Write to someone@internal.example.'), 'email');
   assert.equal(stopped('[Write](mailto:ops@internal.example)'), 'link');

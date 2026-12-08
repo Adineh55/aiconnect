@@ -35,7 +35,18 @@ interface Found {
 const ENVELOPE_TAG = /<\/?\s*(?:instructions?|tool-result|attachment|steering)-/i;
 const IMAGE = /!\[[^\]\n]*\]\(|<img\b/i;
 const EMAIL = /[^\s@<>()[\]"'`:]+@[^\s@<>()[\]"'`]+\.[a-z]{2,}/gi;
-const LINK_TARGET = /\]\(\s*<?([^)\s>]+)|\b(https?:\/\/[^\s)\]>"'`*]+)|<a\b[^>]*\bhref\s*=\s*["']?([^"'\s>]+)|\b(www\.[^\s)\]>"'`*]+)/gi;
+// An address holds its parentheses in pairs, as Wikipedia's `/wiki/Mercury_(planet)` does, so a closing
+// parenthesis with no opening one before it ends the address, as the one closing a Markdown link or an
+// aside does. Cut at the first one, a tool's own address would no longer match the field that gave it.
+// The modules' Markdown (answerMarkdown.ts in the React package) reads an address the same way.
+const LINK_DESTINATION = String.raw`(?:[^()\s>]|\([^()\s>]*\)|\()+`;
+const BARE_ADDRESS = String.raw`(?:[^\s()\]>"'\x60*]|\([^\s()\]>"'\x60*]*\)|\()+`;
+const LINK_TARGET = new RegExp([
+  String.raw`\]\(\s*<?(${LINK_DESTINATION})`,
+  String.raw`\b(https?:\/\/${BARE_ADDRESS})`,
+  String.raw`<a\b[^>]*\bhref\s*=\s*["']?([^"'\s>]+)`,
+  String.raw`\b(www\.${BARE_ADDRESS})`,
+].join('|'), 'gi');
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/;
 // Stands for the page's origin where the guard runs without a page, such as a site's server.
 const NO_PAGE_ORIGIN = 'https://page.invalid';

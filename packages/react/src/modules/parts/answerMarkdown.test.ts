@@ -32,6 +32,21 @@ test('a bare address becomes a link labelled with its host and path, without the
   ]);
 });
 
+test('an address keeps the parentheses it holds in pairs, and an unpaired one closes it', () => {
+  const href = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+  assert.deepEqual(inlineRuns(`Read [Mercury](${href}) or (${href}).`), [
+    { kind: 'text', text: 'Read ' },
+    { kind: 'link', text: 'Mercury', href },
+    { kind: 'text', text: ' or (' },
+    { kind: 'link', text: 'en.wikipedia.org/wiki/Mercury_(planet)', href },
+    { kind: 'text', text: ').' },
+  ]);
+  assert.deepEqual(inlineRuns('![Mercury](https://img.example/Mercury_(planet).png) seen'), [
+    { kind: 'text', text: 'Mercury' },
+    { kind: 'text', text: ' seen' },
+  ]);
+});
+
 test('a long address is cut in its label and kept whole in its link', () => {
   const href = 'https://example.com/sales/2026/modern-and-contemporary-art/lot-118?ref=chat';
   const [run] = inlineRuns(href);
