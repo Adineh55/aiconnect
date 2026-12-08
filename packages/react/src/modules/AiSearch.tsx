@@ -17,6 +17,7 @@ import { ArrowIcon, CloseIcon, SearchIcon } from './parts/icons.tsx';
 import { ModuleAnalytics } from './parts/moduleAnalytics.ts';
 import { moduleClass } from './parts/moduleClass.ts';
 import { ModuleFoot } from './parts/ModuleFoot.tsx';
+import { offersPlan, PlanOffer } from './parts/PlanOffer.tsx';
 import { TurnBody } from './parts/TurnBody.tsx';
 import type { TurnView } from './parts/TurnBody.tsx';
 import { useModuleChat } from './parts/useModuleChat.ts';
@@ -31,6 +32,7 @@ export type AiSearchProps = Omit<AiModuleProps, 'title' | 'intro'>;
 function SearchResult(view: TurnView & { chat: ModuleChat }) {
   const { chat } = view;
   const { state, moduleMessages } = useAiConnect();
+  const offersPlans = offersPlan(chat.refusal, state);
   const turn = chat.turns.at(-1);
   if (!turn && !chat.pendingQuestion) {
     return null;
@@ -41,7 +43,8 @@ function SearchResult(view: TurnView & { chat: ModuleChat }) {
         <TurnBody turn={turn} view={view} live={chat.busy} stopped={Boolean(turn.stopped)}
           linkAllowed={chat.linkAllowed} attachments={turn.attachments ?? []} />
       ) : <ConnectStep pending compact />}
-      {chat.error ? (
+      {offersPlans ? <PlanOffer onActive={chat.retry} /> : null}
+      {chat.error && !offersPlans ? (
         <div className="aic-error" role="alert">
           <p>{chat.error}</p>
           <button type="button" className="aic-text-button" onClick={chat.retry}>{moduleMessages.retry}</button>
