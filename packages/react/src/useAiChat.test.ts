@@ -74,6 +74,35 @@ function bookSession(...answers: string[]) {
   return { session, requests };
 }
 
+// A session whose first chat runs until it is stopped, then ends as `stopped` says: with the text it had, as a
+// session may, or with the stop's error, as the built in sessions do. Its later chats answer at once.
+function heldFirstSession(stopped: { text: string } | 'error', ...answers: string[]) {
+  const requests: ChatRequest[] = [];
+  const session: ProviderSession = {
+    providerId: 'aiwallet',
+    model: 'm',
+    chat: async (request) => {
+      requests.push(request);
+      if (requests.length > 1) {
+        return answer(request, answers[requests.length - 2] ?? 'More');
+      }
+      await new Promise<void>((resolve) => request.signal?.addEventListener('abort', () => resolve()));
+      if (stopped === 'error') {
+        request.signal?.throwIfAborted();
+      }
+      return { message: { role: 'assistant', content: stopped === 'error' ? '' : stopped.text }, finishReason: 'stop',
+        model: 'm' };
+    },
+  };
+  // Resolves once the session was asked the given count of chats.
+  const asked = async (count: number) => {
+    while (requests.length < count) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+  };
+  return { session, requests, asked };
+}
+
 // Empties the hook's cells and connects the page to the session, through an account that reads no images.
 function connect(session: ProviderSession): void {
   cells.values = [];
@@ -128,27 +157,45 @@ test('a stopped question the guard refuses leaves the next question\'s turn and 
 });
 
 test('an answer whose session ends it without an error once stopped stays out of the transcript', async () => {
-  const requests: ChatRequest[] = [];
-  const session: ProviderSession = {
-    providerId: 'aiwallet',
-    model: 'm',
-    chat: async (request) => {
-      requests.push(request);
-      if (requests.length > 1) {
-        return answer(request, 'Try Piranesi.');
-      }
-      await new Promise<void>((resolve) => request.signal?.addEventListener('abort', () => resolve()));
-      return { message: { role: 'assistant', content: 'Partial' }, finishReason: 'stop', model: 'm' };
-    },
-  };
+  const { session, asked } = heldFirstSession({ text: 'Partial' }, 'Try Piranesi.');
   const { chat, transcript } = useConnectedChat(session);
   const first = chat.send('Which book first?');
-  while (requests.length === 0) {
-    await new Promise((resolve) => setTimeout(resolve, 1));
-  }
+  await asked(1);
   chat.reset();
   await first;
   await chat.send('Which book next?');
-  const asked = transcript().filter((message) => message.role !== 'system').map((message) => message.content);
-  assert.deepEqual(asked, ['Which book next?', 'Try Piranesi.']);
+  const sent = transcript().filter((message) => message.role !== 'system').map((message) => message.content);
+  assert.deepEqual(sent, ['Which book next?', 'Try Piranesi.']);
+});
+
+test('a question sent while an answer runs stops that answer, which stays out of the conversation', async () => {
+  const { session, requests, asked } = heldFirstSession('error', 'Second answer', 'Third answer');
+  const { chat, turns } = useConnectedChat(session);
+  const first = chat.send('Which book first?');
+  await asked(1);
+  const second = chat.send('Which book next?');
+  await Promise.all([first, second]);
+  assert.equal(requests[0].signal?.aborted, true);
+  await chat.send('And after that?');
+  const sent = requests[2].messages.filter((message) => message.role !== 'system').map((message) => message.content);
+  assert.deepEqual(sent, ['Which book next?', 'Second answer', 'And after that?']);
+  // The first turn, cut before its first word, says it was stopped.
+  assert.deepEqual(turns().map(({ question, answer: text, stopped }) => ({ question, text, stopped })), [
+    { question: 'Which book first?', text: '', stopped: true },
+    { question: 'Which book next?', text: 'Second answer', stopped: undefined },
+    { question: 'And after that?', text: 'Third answer', stopped: undefined },
+  ]);
+});
+
+test('stop flags the turn it cut, and a stop or a question once the answer ended flags nothing', async () => {
+  const { session, asked } = heldFirstSession('error', 'Try Piranesi.');
+  const { chat, turns } = useConnectedChat(session);
+  const first = chat.send('Which book first?');
+  await asked(1);
+  chat.stop();
+  await first;
+  await chat.send('Which book next?');
+  chat.stop();
+  await chat.send('And after that?');
+  assert.deepEqual(turns().map(({ stopped }) => stopped), [true, undefined, undefined]);
 });
