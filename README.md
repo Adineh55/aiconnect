@@ -319,6 +319,8 @@ import { McpToolSource } from '@tensorpass/aiconnect';
 const tools = new McpToolSource('/api/mcp', 'Bookshop');
 ```
 
+A server of the 2026-07-28 revision may give its tool list a cache lifetime (`cacheHints` with `ttlMs`), and the source then reuses the list until that lifetime ends. The login the site's cookie or `fetch` sends is out of the source's sight, so a page that signs a visitor in or out without loading a new page calls `tools.authorizationChanged()` at that moment. The next question reads the list again for the new login, and the source keeps reusing that one. A module given `mcp` builds its own source, so such a page gives the module this source as `tools`.
+
 The tool loop of `useAiChat` and `runConversation` calls the tools the model asks for, in order, and sends the results back until the model answers in plain text, for 6 steps by default. When a tool throws, the model receives a `Tool error:` result and the conversation goes on. Your MCP server is reachable without the page, so it should validate each argument and check each result before returning it. The [MCP guide](https://tensorpass.app/docs/guides/mcp-tools) shows how to serve and design your tools.
 
 ## Skills for coding agents
