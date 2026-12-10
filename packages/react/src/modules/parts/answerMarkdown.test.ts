@@ -469,3 +469,41 @@ test('a line of 16,000 characters of marks that never close is read once', () =>
     assert.ok(time < 20, `${unit}: ${time.toFixed(2)} ms per reading`);
   }
 });
+
+test('blockquotes group consecutive quoted lines and parse nested blocks, capping adversarial depth', () => {
+  const quote = '> **Note:** Returns are free.\n>\n> - Keep the receipt\n> - Bring the order number\n\nHappy reading.';
+  const blocks = answerBlocks(quote);
+  assert.deepEqual(blocks.map((block) => block.kind), ['blockquote', 'paragraph']);
+  const first = blocks[0];
+  assert.equal(first.kind, 'blockquote');
+  assert.deepEqual(first.blocks.map((inner) => inner.kind), ['paragraph', 'list']);
+
+  const withTable = '> | Book | Pages |\n> | --- | --- |\n> | Piranesi | 245 |';
+  const nestedTable = answerBlocks(withTable);
+  assert.equal(nestedTable[0].kind, 'blockquote');
+  assert.equal(nestedTable[0].kind === 'blockquote' && nestedTable[0].blocks[0].kind, 'table');
+
+  // Streaming a bare `>` waits for text; a finished bare `>` stays text instead of an empty quote bar.
+  assert.deepEqual(answerBlocks('Intro\n\n>', true).map((block) => block.kind), ['paragraph']);
+  assert.deepEqual(answerBlocks('Intro\n\n> >', true).map((block) => block.kind), ['paragraph']);
+  assert.deepEqual(answerBlocks('>', false), [{ kind: 'paragraph', runs: [{ kind: 'text', text: '>' }] }]);
+
+  // Links inside nested blockquotes still pass through keepAllowedLinks.
+  const filtered = keepAllowedLinks(
+    answerBlocks('> See [ok](https://shop.example/a) and [bad](https://attacker.example/b)'),
+    (href) => href.startsWith('https://shop.example/'),
+  );
+  assert.equal(filtered[0].kind, 'blockquote');
+  const inner = filtered[0].kind === 'blockquote' ? filtered[0].blocks[0] : null;
+  assert.equal(inner?.kind, 'paragraph');
+  assert.deepEqual(inner?.kind === 'paragraph' && inner.runs.filter((run) => run.kind === 'link').length, 1);
+
+  // Adversarial deeply nested quotes stay strictly linear-time.
+  const deepTime = readTime('> '.repeat(8_000));
+  assert.ok(deepTime < 20, `deep quote: ${deepTime.toFixed(2)} ms per reading`);
+});
+
+test('CRLF line endings parse tables, dividers, headings and blockquotes the same as LF', () => {
+  const crlf = 'Title\r\n===\r\n\r\n> Quoted\r\n\r\n| A | B |\r\n| --- | ---: |\r\n| 1 | 2 |\r\n\r\n---';
+  assert.deepEqual(answerBlocks(crlf).map((block) => block.kind), ['heading', 'blockquote', 'table', 'rule']);
+});

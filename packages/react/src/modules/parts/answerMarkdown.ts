@@ -1,16 +1,20 @@
 // The answer's text as the blocks a module draws: paragraphs, headings, bulleted or numbered lists,
-// each made of inline runs (plain, bold, italic, code, link), fenced code blocks and dividers. Models write
-// light Markdown even when asked for plain text, so the module shows it as formatting. A line of three
-// dashes, asterisks or underscores or more, spaced or not, is the divider a model writes between sections,
-// and a line of `=` or `-` right under a paragraph turns that paragraph into a heading, as CommonMark reads
-// both. A mark the stream has not closed yet stays plain text until its closing half arrives, while a code
-// block shows the lines received so far as soon as its fence opens. An image is never drawn, since it would
-// load by itself: its description stays as text. A bare web address becomes a link labelled with its
-// host and path, and a link inside bold or italic text stays a link. A link's words show their bold, italic
-// and code, and a link or an address inside them stays text. A link the conversation's guards do not allow
-// stays as its words.
+// blockquotes, GFM pipe tables, fenced code blocks and dividers, each made of inline runs (plain, bold,
+// italic, code, link). Models write light Markdown even when asked for plain text, so the module shows it
+// as formatting. A line of three dashes, asterisks or underscores or more, spaced or not, is the divider a
+// model writes between sections, and a line of `=` or `-` right under a paragraph turns that paragraph into
+// a heading, as CommonMark reads both. A mark the stream has not closed yet stays plain text until its
+// closing half arrives, while a code block and a table show the lines and rows received so far as soon as
+// they open. An image is never drawn, since it would load by itself: its description stays as text. A bare
+// web address becomes a link labelled with its host and path, and a link inside bold or italic text stays a
+// link. A link's words show their bold, italic and code, and a link or an address inside them stays text. A
+// link the conversation's guards do not allow stays as its words.
 
 import { leadsToSitePage } from '@tensorpass/aiconnect';
+import {
+  appendTableRow, headerCellCount, isEmptyPipeRow, isPartialDelimiter, openTable,
+} from './tableMarkdown.ts';
+import type { TableBlock } from './tableMarkdown.ts';
 
 export type InlineRun =
   | { kind: 'text'; text: string }
@@ -23,6 +27,8 @@ export type AnswerBlock =
   | { kind: 'paragraph'; runs: InlineRun[] }
   | { kind: 'heading'; runs: InlineRun[] }
   | { kind: 'list'; ordered: boolean; start?: number; items: InlineRun[][] }
+  | { kind: 'blockquote'; blocks: AnswerBlock[] }
+  | TableBlock
   | { kind: 'code'; language: string; text: string }
   | { kind: 'rule' };
 
@@ -76,6 +82,10 @@ const UNDERLINE = /^ {0,3}(?:=+|-+)[ \t]*$/;
 const FENCE = /^([ \t]*)(\x60{3,}|~{3,})(.*)$/;
 const PARTIAL_FENCE = /^[ \t]*(\x60{1,2}|~{1,2})$/;
 const PARTIAL_RULE = /^ {0,3}([-*_])(?:[ \t]*\1)?[ \t]*$/;
+const QUOTE = /^ {0,3}> ?(.*)$/;
+const PARTIAL_QUOTE = /^ {0,3}>[ \t]*$/;
+// Caps nested blockquotes so adversarial `> > > ...` input stays linear-time and shallow.
+const MAX_QUOTE_DEPTH = 4;
 const WEB_OR_MAIL = /^(https?:\/\/|mailto:)/i;
 const SCHEME = /^https?:\/\//i;
 const LABEL_LENGTH = 40;
@@ -287,9 +297,9 @@ function addLine(blocks: AnswerBlock[], line: string, afterBlank: boolean): void
   blocks.push({ kind: 'paragraph', runs: inlineRuns(line) });
 }
 
-// The blocks with every link the guards do not allow turned back into its words, inside bold and
-// italic text too. The words keep their own bold, italic and code. A link's words go through the same check,
-// so the result holds whatever reading made the blocks.
+// The blocks with every link the guards do not allow turned back into its words, inside bold, italic,
+// tables and nested blockquotes too. The words keep their own bold, italic and code. A link's words go
+// through the same check, so the result holds whatever reading made the blocks.
 export function keepAllowedLinks(blocks: AnswerBlock[], allowed: (href: string) => boolean): AnswerBlock[] {
   const runs = (items: InlineRun[]): InlineRun[] => items.flatMap((run): InlineRun[] => {
     if (run.kind === 'strong' || run.kind === 'em' || (run.kind === 'link' && allowed(run.href))) {
@@ -297,12 +307,26 @@ export function keepAllowedLinks(blocks: AnswerBlock[], allowed: (href: string) 
     }
     return run.kind === 'link' ? runs(run.runs) : [run];
   });
-  return blocks.map((block) => {
-    if (block.kind === 'code' || block.kind === 'rule') {
-      return block;
+  const keep = (list: AnswerBlock[]): AnswerBlock[] => list.map((block) => {
+    switch (block.kind) {
+      case 'code':
+      case 'rule':
+        return block;
+      case 'list':
+        return { ...block, items: block.items.map(runs) };
+      case 'blockquote':
+        return { ...block, blocks: keep(block.blocks) };
+      case 'table':
+        return {
+          ...block,
+          headers: block.headers.map(runs),
+          rows: block.rows.map((row) => row.map(runs)),
+        };
+      default:
+        return { ...block, runs: runs(block.runs) };
     }
-    return block.kind === 'list' ? { ...block, items: block.items.map(runs) } : { ...block, runs: runs(block.runs) };
   });
+  return keep(blocks);
 }
 
 type CodeBlock = Extract<AnswerBlock, { kind: 'code' }>;
@@ -342,33 +366,140 @@ function addCodeLine(code: OpenCode, line: string): OpenCode | null {
   return code;
 }
 
-// The blocks of an answer. While it streams, a last line that may be the start of a fence (one or two
-// backticks or tildes) or of a divider or a heading's underline (one or two dashes, asterisks or
-// underscores) waits for the next piece, so the visitor never sees the marks themselves.
-export function answerBlocks(text: string, streaming = false): AnswerBlock[] {
-  const lines = text.split('\n');
-  const last = lines.at(-1) ?? '';
-  if (streaming && (PARTIAL_FENCE.test(last) || PARTIAL_RULE.test(last))) {
-    lines.pop();
+// Whether the last line of a streaming answer is an unfinished opener (fence, divider, bare quote or table
+// delimiter under a candidate header) that should wait for the next piece so raw marks never flash.
+function isPendingLine(lines: string[], index: number, afterBlank: boolean): boolean {
+  const line = lines[index];
+  if (PARTIAL_FENCE.test(line) || PARTIAL_RULE.test(line) || PARTIAL_QUOTE.test(line)) {
+    return true;
   }
-  const blocks: AnswerBlock[] = [];
-  let afterBlank = true;
-  let code: OpenCode | null = null;
-  for (const line of lines) {
-    if (code) {
-      code = addCodeLine(code, line);
+  if (index === 0 || afterBlank) {
+    return false;
+  }
+  const columns = headerCellCount(lines[index - 1]);
+  return columns > 0 && isPartialDelimiter(line, columns);
+}
+
+interface QuoteContext {
+  blocks: AnswerBlock[];
+  lines: string[];
+  start: number;
+  streaming: boolean;
+  depth: number;
+  afterBlank: boolean;
+}
+
+// Collects consecutive `>` lines into a blockquote of nested blocks. A bare trailing quote waits while
+// streaming; once complete, empty `>` lines stay plain text instead of drawing an empty quote bar.
+function pushQuote({ blocks, lines, start, streaming, depth, afterBlank }: QuoteContext): number {
+  const inner: string[] = [];
+  let end = start;
+  while (end < lines.length) {
+    const quoted = QUOTE.exec(lines[end]);
+    if (!quoted) {
+      break;
+    }
+    inner.push(quoted[1]);
+    end += 1;
+  }
+  const nested = readBlocks(inner, streaming && end === lines.length, depth + 1);
+  if (nested.length > 0) {
+    blocks.push({ kind: 'blockquote', blocks: nested });
+  } else if (!streaming || end < lines.length) {
+    let blank = afterBlank;
+    for (let at = start; at < end; at += 1) {
+      addLine(blocks, lines[at], blank);
+      blank = false;
+    }
+  }
+  return end;
+}
+
+interface BlockState {
+  blocks: AnswerBlock[];
+  afterBlank: boolean;
+  code: OpenCode | null;
+  table: TableBlock | null;
+}
+
+// Handles one line while a table is open: holds back a bare trailing pipe while streaming, lets a fence
+// close the table and open a code block, or appends a body row. Returns 'stop' to end the scan, 'next'
+// when the line was consumed, or 'closed' when the table ended and the line should be read as another block.
+function stepTable(state: BlockState, line: string, waitAtEnd: boolean): 'stop' | 'next' | 'closed' {
+  if (waitAtEnd && isEmptyPipeRow(line)) {
+    return 'stop';
+  }
+  state.code = openCode(line, state.blocks);
+  if (state.code) {
+    state.table = null;
+    state.afterBlank = false;
+    return 'next';
+  }
+  if (appendTableRow(state.table!, line, inlineRuns)) {
+    return 'next';
+  }
+  state.table = null;
+  return 'closed';
+}
+
+function readBlocks(lines: string[], streaming: boolean, depth: number): AnswerBlock[] {
+  const state: BlockState = { blocks: [], afterBlank: true, code: null, table: null };
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i];
+    const waitAtEnd = streaming && i === lines.length - 1;
+    if (state.code) {
+      if (waitAtEnd && PARTIAL_FENCE.test(line)) {
+        break;
+      }
+      state.code = addCodeLine(state.code, line);
+      i += 1;
       continue;
     }
-    code = openCode(line, blocks);
-    if (code) {
+    if (state.table) {
+      const outcome = stepTable(state, line, waitAtEnd);
+      if (outcome === 'stop') {
+        break;
+      }
+      if (outcome === 'next') {
+        i += 1;
+        continue;
+      }
+    }
+    if (waitAtEnd && isPendingLine(lines, i, state.afterBlank)) {
+      break;
+    }
+    state.code = openCode(line, state.blocks);
+    if (state.code) {
+      state.afterBlank = false;
+      i += 1;
       continue;
     }
     if (!line.trim()) {
-      afterBlank = true;
+      state.afterBlank = true;
+      i += 1;
       continue;
     }
-    addLine(blocks, line, afterBlank);
-    afterBlank = false;
+    if (depth < MAX_QUOTE_DEPTH && QUOTE.test(line)) {
+      i = pushQuote({ blocks: state.blocks, lines, start: i, streaming, depth, afterBlank: state.afterBlank });
+      state.afterBlank = false;
+      continue;
+    }
+    const opened = i + 1 < lines.length ? openTable(line, lines[i + 1], inlineRuns) : null;
+    if (opened) {
+      state.blocks.push(opened);
+      state.table = opened;
+      state.afterBlank = false;
+      i += 2;
+      continue;
+    }
+    addLine(state.blocks, line, state.afterBlank);
+    state.afterBlank = false;
+    i += 1;
   }
-  return blocks;
+  return state.blocks;
+}
+
+// The blocks of an answer. Normalizes CRLF line endings and holds back unfinished openers while streaming.
+export function answerBlocks(text: string, streaming = false): AnswerBlock[] {
+  return readBlocks(text.split(/\r?\n/), streaming, 0);
 }
