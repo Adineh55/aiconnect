@@ -135,6 +135,48 @@ test('a link drawn in the answer shows its bold and code, not their marks', () =
   assert.doesNotMatch(page, /\*\*|\x60/);
 });
 
+test('a table and a blockquote in the answer render semantic, bidi-isolated markup with valid caret placement', () => {
+  const text = [
+    '> Returns are free within **30 days**.',
+    '',
+    '| Book | Pages |',
+    '| :--- | ---: |',
+    '| Piranesi | 245 |',
+  ].join('\n');
+  const draw = (locale: 'en' | 'he', streaming: boolean) => renderToStaticMarkup(createElement(parts.PartsProvider, {
+    locale,
+    children: createElement(parts.AnswerText, { text, streaming, linkAllowed: NO_LINKS }),
+  }));
+  const settled = draw('he', false);
+  assert.match(settled, /<blockquote dir="ltr"><p>Returns are free within <strong>30 days<\/strong>\.<\/p><\/blockquote>/);
+  assert.match(settled, /<div class="aic-table"><div class="aic-table-scroll" tabindex="0"><table dir="ltr">/);
+  assert.match(settled, /<th scope="col" data-align="left"><span class="aic-cell-text" dir="auto">Book<\/span><\/th>/);
+  assert.match(settled, /<td data-align="right"><span class="aic-cell-text" dir="auto">245<\/span><\/td>/);
+
+  // Hebrew tables and list-only blockquotes resolve dir="rtl" even though cells and list items carry dir="auto".
+  const rtl = renderToStaticMarkup(createElement(parts.PartsProvider, {
+    locale: 'en',
+    children: createElement(parts.AnswerText, {
+      text: '> - פירנזי\n\n| ספר | עמודים |\n| --- | ---: |\n| פירנזי | 245 |',
+      streaming: false, linkAllowed: NO_LINKS,
+    }),
+  }));
+  assert.match(rtl, /<blockquote dir="rtl"><ul><li dir="auto">פירנזי<\/li><\/ul><\/blockquote>/);
+  assert.match(rtl, /<table dir="rtl">/);
+
+  // While streaming, the caret lands inside the active cell rather than directly inside <table> or <tr>.
+  const streaming = draw('en', true);
+  assert.match(streaming, /<td data-align="right"><span class="aic-cell-text" dir="auto">245<span class="aic-caret" aria-hidden="true"><\/span><\/span><\/td>/);
+
+  const headerOnly = renderToStaticMarkup(createElement(parts.PartsProvider, {
+    children: createElement(parts.AnswerText, {
+      text: '| Book | Pages |\n| --- | --- |', streaming: true, linkAllowed: NO_LINKS,
+    }),
+  }));
+  assert.doesNotMatch(headerOnly, /<tbody>/);
+  assert.match(headerOnly, /<th scope="col"><span class="aic-cell-text" dir="auto">Pages<span class="aic-caret" aria-hidden="true"><\/span><\/span><\/th>/);
+});
+
 test('the entry exports the parts a host draws, and nothing else at run time', () => {
   assert.deepEqual(Object.keys(parts).sort(), [
     'AnswerText', 'AttachButton', 'AttachmentChip', 'Composer', 'ComposerAttachments', 'DropZone', 'Lightbox',

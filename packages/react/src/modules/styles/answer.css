@@ -1,5 +1,5 @@
-/* The answer as the visitor's model writes it: its paragraphs, headings, lists, code, dividers and links, each
-   paragraph in the direction of its own words, and the cyan caret it writes behind it. */
+/* The answer as the visitor's model writes it: its paragraphs, headings, lists, blockquotes, tables, code,
+   dividers and links, each block in the direction of its own words, and the cyan caret it writes behind it. */
 
 .aic-answer {
   display: grid;
@@ -73,6 +73,161 @@
   margin: 4px 0;
   border: 0;
   border-block-start: 1px solid var(--aic-border);
+}
+
+/* A quoted passage: rounded logical start bar matching the module's stroke language so Hebrew and Arabic
+   mirror cleanly, with every spacing and typography property set explicitly against host page styles. */
+.aic-answer blockquote {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  margin: 2px 0;
+  padding-block: 2px;
+  padding-inline: 14px 0;
+  border: 0;
+  background: transparent;
+  color: var(--aic-muted);
+  font-size: inherit;
+  font-style: normal;
+  line-height: inherit;
+  text-align: start;
+}
+
+.aic-answer blockquote::before {
+  content: '';
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aic-ink) 24%, var(--aic-surface));
+}
+
+.aic-answer blockquote blockquote {
+  margin: 0;
+}
+
+/* A GFM table: framed like a code block on the module's surface, scrolling sideways inside narrow modules
+   without crushing words character by character. Tabular figures align numeric columns cleanly. */
+.aic-answer .aic-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--aic-border);
+  border-radius: 12px;
+  background: var(--aic-surface);
+}
+
+/* Pure CSS scroll-edge fade: moving covers in --aic-surface hide the fixed edge gradients at each scroll
+   boundary, so a subtle shadow appears only on sides where more columns remain off-screen (LTR and RTL). */
+.aic-table-scroll {
+  border-radius: 11px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aic-border) transparent;
+  background:
+    linear-gradient(to right, var(--aic-surface) 30%, transparent) left center / 28px 100%,
+    linear-gradient(to left, var(--aic-surface) 30%, transparent) right center / 28px 100%,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--aic-ink) 14%, transparent), transparent)
+      left center / 14px 100%,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--aic-ink) 14%, transparent), transparent)
+      right center / 14px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.aic-table-scroll:focus-visible {
+  outline: 2px solid var(--aic-focus);
+  outline-offset: -2px;
+}
+
+.aic-table table {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--aic-m-ink-2);
+  font-family: inherit;
+  font-size: 0.875em;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.aic-table thead th {
+  margin: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-block-end: 1px solid var(--aic-border);
+  background: color-mix(in srgb, var(--aic-ink) 5.5%, var(--aic-surface));
+  color: var(--aic-ink);
+  font-weight: 700;
+  text-align: inherit;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.aic-table thead th code {
+  background: var(--aic-surface);
+}
+
+.aic-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .aic-table tbody tr:hover {
+    background: color-mix(in srgb, var(--aic-ink) 2.5%, transparent);
+  }
+}
+
+.aic-table tbody td {
+  margin: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-block-end: 1px solid var(--aic-border);
+  background: transparent;
+  color: inherit;
+  text-align: inherit;
+  vertical-align: top;
+}
+
+.aic-table :is(th, td):first-child {
+  padding-inline-start: 14px;
+}
+
+.aic-table :is(th, td):last-child {
+  padding-inline-end: 14px;
+}
+
+.aic-table thead:last-child th,
+.aic-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.aic-table :is(th, td)[data-align='left'] {
+  text-align: left;
+}
+
+.aic-table :is(th, td)[data-align='center'] {
+  text-align: center;
+}
+
+.aic-table :is(th, td)[data-align='right'] {
+  text-align: right;
+}
+
+.aic-cell-text {
+  unicode-bidi: isolate;
 }
 
 .aic-answer li::marker {
